@@ -1,0 +1,92 @@
+<!doctype html><html lang="el"><head><meta charset="utf-8"><title>Ενημέρωση 27/11/2026</title><style>
+@page{size:A4;margin:16mm 15mm}
+body{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:10pt;line-height:1.45;color:#1f2933;margin:0}
+h1{font-size:17pt;margin:0 0 2pt}
+h2{font-size:12.5pt;margin:13pt 0 5pt;padding-bottom:3pt;border-bottom:2px solid #2f6fb5}
+p{margin:4pt 0}
+.sub{color:#52606d;margin-bottom:8pt}
+table{border-collapse:collapse;width:100%;margin:5pt 0;font-size:9pt}
+th,td{border:1px solid #cbd2d9;padding:3.5pt 6pt;text-align:left;vertical-align:top}
+th{background:#eef2f7}
+code{font-family:Menlo,monospace;font-size:8.6pt;background:#eef2f7;padding:0 3px;border-radius:3px}
+pre{font-family:Menlo,monospace;font-size:8.2pt;background:#1f2933;color:#e4e7eb;padding:7pt 9pt;border-radius:5px;margin:5pt 0;white-space:pre-wrap}
+.note{background:#fff4d6;border-left:4px solid #e0a100;padding:6pt 9pt;margin:7pt 0;border-radius:3px}
+.ok{background:#e3f6ea;border-left:4px solid #2e9e5b;padding:6pt 9pt;margin:7pt 0;border-radius:3px}
+ul,ol{margin:3pt 0 3pt 16pt;padding:0} li{margin:1.5pt 0}
+h2,table,pre,.note,.ok{break-inside:avoid} h2{break-after:avoid;page-break-after:avoid} h2+ul,h2+p{break-before:avoid;page-break-before:avoid}
+</style></head><body>
+<h1>Ενημέρωση 27/11/2026: διάβασέ το πρώτα</h1>
+<p class="sub">Αποτελέσματα των δοκιμών σε πραγματικές πλακέτες. Όπου αυτή η ενότητα διαφέρει από τις επόμενες σελίδες, ισχύει αυτή.</p>
+
+<div class="ok"><b>Το πλήρες σύστημα δουλεύει.</b> Το Node B λαμβάνει LoRa και Zigbee από το Node A και τα στέλνει στο MQTT μέσω WiFi, όλα στο ίδιο ESP32-C6, και συνεχίζει να δουλεύει μετά από restart.</div>
+
+<table><tr><th>Κομμάτι</th><th>Τι μετρήθηκε</th></tr>
+<tr><td>Αισθητήρας νερού (LoRa)</td><td>Πακέτο κάθε 5 s, RSSI −57 dBm, SNR 13 dB</td></tr>
+<tr><td>Κουμπί → LED (LoRa)</td><td>0,17 s από το πάτημα ως το Node B (όσο διαρκεί η εκπομπή του πακέτου)</td></tr>
+<tr><td>Κουμπί → LED (Zigbee)</td><td>0,01 s</td></tr>
+<tr><td>Ποτενσιόμετρο → RGB (Zigbee)</td><td>περίπου 0,25 s</td></tr>
+<tr><td>Φλόγα → alarm (Zigbee)</td><td>0,02 s. Αισθητήρας: περίπου 100 χωρίς φλόγα, περίπου 3000 με αναπτήρα, όριο 1500</td></tr>
+<tr><td>WiFi + MQTT μαζί με Zigbee</td><td>Σύνδεση WiFi σε περίπου 3 s, το Node B μπαίνει στο Zigbee σε περίπου 10 s, MQTT σταθερό</td></tr></table>
+
+<h2>Α. Το WiFi «κουφαίνεται» μετά το Zigbee (το σημαντικότερο εύρημα)</h2>
+<p><b>Σύμπτωμα:</b> το Node B δεν βρίσκει το WiFi (<code>reason=201</code>, η σάρωση επιστρέφει 0 δίκτυα), ενώ ο router είναι δίπλα και ένας υπολογιστής τον βλέπει κανονικά. Το πρόβλημα εμφανίζεται «πότε ναι, πότε όχι».</p>
+<p><b>Αιτία:</b> αφού τρέξει το Zigbee, ένα απλό restart (upload, κουμπί RESET, <code>ESP.restart()</code>) δεν μηδενίζει το ράδιο 2.4 GHz του ESP32-C6. Στην επόμενη εκκίνηση η λήψη WiFi δεν δουλεύει. Μόνο το κόψιμο ρεύματος το διόρθωνε. Επιβεβαιώθηκε με την ίδια πλακέτα και το ίδιο πρόγραμμα σάρωσης: 0 δίκτυα μετά από restart, 21–23 δίκτυα μετά από κόψιμο ρεύματος.</p>
+<p><b>Λύση</b> (υπάρχει ήδη στην αρχή του <code>setup()</code> του Node B): αν η εκκίνηση δεν είναι από ρεύμα, η πλακέτα κάνει ένα στιγμιαίο deep sleep, που σβήνει πλήρως το ράδιο.</p>
+<pre>esp_reset_reason_t why = esp_reset_reason();
+if (why != ESP_RST_POWERON &amp;&amp; why != ESP_RST_DEEPSLEEP) {
+  esp_sleep_enable_timer_wakeup(300000);   // 0.3 s
+  esp_deep_sleep_start();                  // ξαναξεκινάει "καθαρό"
+}</pre>
+<p><b>Γιατί φαινόταν τυχαίο:</b> το WiFi δούλευε μόνο όταν η πλακέτα είχε μόλις πάρει ρεύμα. Κάθε upload ή restart την άφηνε πάλι «κουφή», οπότε το αποτέλεσμα εξαρτιόταν από το αν είχε βγει το καλώδιο USB στο μεταξύ.</p>
+<table><tr><th>Δοκιμή (ίδια πλακέτα, ίδιο πρόγραμμα σάρωσης)</th><th>Δίκτυα WiFi</th></tr>
+<tr><td>Πριν τρέξει ποτέ Zigbee</td><td>14–18</td></tr>
+<tr><td>Μετά από πρόγραμμα με Zigbee και restart</td><td>0</td></tr>
+<tr><td>Μετά από κόψιμο ρεύματος</td><td>21–23</td></tr>
+<tr><td>Με το deep sleep στην εκκίνηση, μετά από restart</td><td>21–22</td></tr></table>
+<table><tr><th>Τι υποψιαστήκαμε πρώτα</th><th>Γιατί απορρίφθηκε</th></tr>
+<tr><td>Λάθος κωδικός WiFi</td><td>Το σφάλμα ήταν «δεν βρέθηκε δίκτυο» (201), όχι «λάθος κωδικός» (15 ή 204)</td></tr>
+<tr><td>Χαλασμένες πλακέτες ή κεραία</td><td>Η εκπομπή WiFi δούλευε, και το ίδιο εμφανίστηκε σε τρίτη, καινούρια πλακέτα</td></tr>
+<tr><td>Το SX1278 ή η κεραία του LoRa</td><td>Το WiFi αποτύγχανε και με το SX1278 αποσυνδεδεμένο</td></tr>
+<tr><td>Θόρυβος από το USB ή τον άλλο κόμβο</td><td>Αποτύγχανε και με μία μόνο πλακέτα, σε άλλη θύρα</td></tr>
+<tr><td>Ότι WiFi και Zigbee δεν συνυπάρχουν στο C6</td><td>Η Espressif το υποστηρίζει, και με τη διόρθωση δουλεύουν μαζί</td></tr></table>
+<div class="note">Ο ακριβής μηχανισμός μέσα στο chip δεν είναι γνωστός και δεν βρέθηκε επίσημη αναφορά της Espressif. Είναι εύρημα από δικές μας μετρήσεις, με ESP32 Arduino core 3.3.10.</div>
+<p>Για τη συνύπαρξη, το Node B καλεί επίσης <code>esp_coex_wifi_i154_enable()</code> πριν το <code>Zigbee.begin()</code>. Η Espressif υποστηρίζει WiFi station + Zigbee End Device στο ίδιο chip.</p>
+
+<h2>Β. Νέες ρυθμίσεις για το Node B (αντικαθιστούν τον πίνακα της ενότητας 4.2)</h2>
+<table><tr><th></th><th>Node A</th><th>Node B</th></tr>
+<tr><td>Zigbee mode</td><td>Zigbee ZCZR (coordinator/router)</td><td>Zigbee ED (end device)</td></tr>
+<tr><td>Partition Scheme</td><td>Zigbee ZCZR 4MB with spiffs</td><td><b>Custom</b> (χρησιμοποιεί το <code>partitions.csv</code> δίπλα στο <code>.ino</code>)</td></tr>
+<tr><td>USB CDC On Boot</td><td>Enabled</td><td>Enabled</td></tr>
+<tr><td>Erase All Flash</td><td>Μόνο όταν θέλεις νέο δίκτυο Zigbee</td><td>Μόνο όταν θέλεις νέο δίκτυο Zigbee</td></tr></table>
+<p>Το πρόγραμμα του Node B (LoRa + WiFi + MQTT + Zigbee) είναι περίπου 1,31 MB και δεν χωράει στο έτοιμο «Zigbee 4MB» (όριο 1,31 MB). Το <code>partitions.csv</code> δίνει 3 MB στο πρόγραμμα και κρατάει τα διαμερίσματα <code>zb_storage</code> και <code>zb_fct</code> που χρειάζεται το Zigbee.</p>
+<p>Για δοκιμή μόνο με LoRa: <code>#define USE_ZIGBEE 0</code> στο Node B, Zigbee mode = Disabled.</p>
+
+<h2>Γ. Η «μνήμη» του δικτύου Zigbee</h2>
+<p>Και οι δύο κόμβοι αποθηκεύουν το δίκτυο στη flash. Αυτό προκαλεί δύο προβλήματα όταν αλλάζει κάτι:</p>
+<table><tr><th>Σύμπτωμα</th><th>Αιτία</th><th>Λύση</th></tr>
+<tr><td>Node B: <code>Zigbee δεν ξεκίνησε</code> ενώ ο Node A είναι αναμμένος</td><td>Το Node B θυμάται παλιό δίκτυο και προσπαθεί να ξαναμπεί εκεί</td><td>Upload στο Node B μία φορά με Erase All Flash, μέσα σε 3 λεπτά από restart του Node A</td></tr>
+<tr><td>Άλλαξα πλακέτα στο Node B και οι εντολές Zigbee δεν φτάνουν</td><td>Ο Node A θυμάται την παλιά πλακέτα</td><td>Κράτα πατημένο το κουμπί Zigbee 3 s ενώ δίνεις ρεύμα στο Node A (reset δικτύου)</td></tr>
+<tr><td>Οι εντολές Zigbee αργούν πολύ</td><td>Η βιβλιοθήκη δίνει διεύθυνση <code>0xFFFF</code> (broadcast) μετά από restart</td><td>Ο Node A παίρνει την πραγματική διεύθυνση από τον πίνακα γειτόνων (υπάρχει στον κώδικα)</td></tr></table>
+
+<h2>Δ. Έλεγχος του SX1278</h2>
+<ul><li><code>LoRa init FAILED</code> ή <code>[LoRa] ΚΑΤΕΣΤΡΑΜΜΕΝΟ πακέτο</code> με σωστή τροφοδοσία σημαίνει συνήθως λάθος καλώδιο. Στις δοκιμές, τα NSS και RST ήταν σε ανάποδα pins.</li>
+<li>Ο κώδικας περιμένει NSS → GPIO 18 και RST → GPIO 19. Αν τα έχεις ανάποδα, άλλαξε τα καλώδια ή τα <code>LORA_NSS</code> / <code>LORA_RST</code>.</li>
+<li>Στο Node A, όταν εκπέμπει το LoRa πέφτει λίγο η τάση 3V3 και οι αναλογικές μετρήσεις «πηδάνε». Ο κώδικας αγνοεί το ποτενσιόμετρο για 0,7 s μετά από κάθε εκπομπή.</li></ul>
+
+<h2>Ε. Το RGB δεν άλλαζε χρώμα μετά από restart του Node B</h2>
+<p><b>Σύμπτωμα:</b> το Node A έστελνε χρώματα από το ποτενσιόμετρο (19 εντολές), αλλά το Node B δεν λάμβανε καμία, ενώ τα κουμπιά δούλευαν.</p>
+<p><b>Αιτία:</b> στο Zigbee, μια «λάμπα» που είναι σβηστή αγνοεί τις εντολές χρώματος. Το RGB endpoint του Node B ξεκινάει σβηστό μετά από κάθε restart, και ο Node A το άναβε μόνο μία φορά.</p>
+<p><b>Λύση:</b> το Node B ανάβει μόνο του το RGB endpoint μόλις μπει στο δίκτυο (<code>zbRgb.setLightState(true)</code>, γι' αυτό ξεκινάει λευκό), και ο Node A ξαναστέλνει «άναψε» κάθε 30 s.</p>
+
+<h2>ΣΤ. Το alarm φλόγας αναβόσβηνε</h2>
+<p>Η φλόγα τρεμοπαίζει και η μέτρηση πέφτει στιγμιαία κάτω από το όριο. Στη δοκιμή το alarm άλλαξε 19 φορές σε 30 s. Τώρα ο Node A δηλώνει «ΦΩΤΙΑ» αμέσως, αλλά γυρνάει σε «OK» μόνο αν δεν δει φλόγα για 1,5 s συνεχόμενα.</p>
+
+<h2>Ζ. Τεστ λυχνιών στο Node B</h2>
+<p>Σε κάθε εκκίνηση το Node B ανάβει τις εξόδους μία-μία για 0,6 s: LED LoRa (GPIO 2), LED Zigbee (3), alarm (4), RGB κόκκινο (5), πράσινο (6), μπλε (7). Αν κάποιο δεν ανάψει, το καλώδιό του είναι σε λάθος pin ή ανάποδα.</p>
+
+<h2>Η. Home Assistant χωρίς το add-on (γρήγορη εναλλακτική)</h2>
+<ol><li>Settings → Devices &amp; services: πρόσθεσε την ενσωμάτωση <b>MQTT</b> (το HA εντοπίζει μόνο του το Mosquitto add-on).</li>
+<li>Τρέξε μία φορά το <code>home_assistant/ha_discovery.py &lt;broker&gt; &lt;χρήστης&gt; &lt;κωδικός&gt;</code>. Στέλνει μηνύματα MQTT Discovery και δημιουργεί 9 οντότητες σε τρεις συσκευές (Node B, LoRa, Zigbee), χωρίς restart και χωρίς YAML. Με τέταρτο όρισμα <code>remove</code> τις σβήνει.</li>
+<li>Φτιάξε dashboard με τρεις στήλες: Gateway, LoRa, Zigbee.</li></ol>
+<div class="note">Αν εγκαταστήσεις αργότερα το add-on MQTT Scanner, θα δημιουργήσει δικές του οντότητες για τα ίδια topics. Σβήσε πρώτα αυτές του <code>ha_discovery.py</code> για να μην υπάρχουν διπλές.</div>
+</body></html>

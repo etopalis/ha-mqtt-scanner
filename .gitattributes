@@ -1,0 +1,7 @@
+# Τα shell scripts πρέπει να έχουν ΠΑΝΤΑ αλλαγές γραμμής τύπου Linux (LF),
+# ακόμα κι αν το repo κατέβει ή ανέβει από Windows. Αλλιώς το container
+# βγάζει "/run.sh: not found".
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.yaml text eol=lf
+*.py text eol=lf

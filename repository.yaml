@@ -1,0 +1,6 @@
+# Αυτό το αρχείο κάνει το GitHub repo "αποθετήριο εφαρμογών (apps)" για το Home Assistant.
+# Το HA διαβάζει αυτό και μετά ψάχνει υποφακέλους με config.yaml (εδώ: mqtt_scanner/).
+# Οι φάκελοι firmware/, home_assistant/ και docs/ αγνοούνται από το HA.
+name: "Thesis apps"
+url: "https://github.com/etopalis/ha-mqtt-scanner"
+maintainer: "Thesis"

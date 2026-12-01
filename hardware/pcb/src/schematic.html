@@ -1,0 +1,440 @@
+<!doctype html><html lang="el"><head><meta charset="utf-8"><title>Σχηματικό carrier LoRa Zigbee</title><style>
+@page{size:A4 landscape;margin:9mm}
+body{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:9.4pt;line-height:1.4;color:#1f2933;margin:0}
+h2{font-size:13pt;margin:10pt 0 5pt;padding-bottom:3pt;border-bottom:2px solid #2f6fb5;break-after:avoid}
+table{border-collapse:collapse;width:100%;margin:4pt 0;font-size:8.6pt} th,td{border:1px solid #cbd2d9;padding:3pt 6pt;text-align:left;vertical-align:top} th{background:#eef2f7}
+code{font-family:Menlo,monospace;font-size:8.3pt;background:#eef2f7;padding:0 3px;border-radius:3px}
+.note{background:#fff4d6;border-left:4px solid #e0a100;padding:5pt 9pt;margin:6pt 0;border-radius:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12pt} .pb{break-before:page} table,.note{break-inside:avoid} ul{margin:3pt 0 3pt 15pt;padding:0} li{margin:1.5pt 0}
+</style></head><body>
+<svg viewBox="0 0 1120 800" style="display:block;margin:0 auto;height:188mm;width:auto;font-family:Helvetica,Arial,sans-serif" xmlns="http://www.w3.org/2000/svg">
+<rect x="4" y="4" width="1112" height="792" fill="#fff" stroke="#1f2933" stroke-width="1.5"/>
+<text x="18" y="28" font-size="15" text-anchor="start" font-weight="700" fill="#1f2933">Πλακέτα-βάση LoRa + Zigbee (ίδιο PCB για Node A και Node B)</text>
+<text x="18" y="44" font-size="10" text-anchor="start" font-weight="400" fill="#52606d">ESP32-C6-DevKitM-1 και Ra-02 breakout κουμπώνουν σε θηλυκά pin headers 2.54 mm</text>
+<rect x="455" y="90" width="150" height="316" fill="#fffbea" stroke="#1f2933" stroke-width="1.3"/>
+<text x="530.0" y="82" font-size="11" text-anchor="middle" font-weight="700" fill="#1f2933">U1</text>
+<text x="530.0" y="420" font-size="10" text-anchor="middle" font-weight="600" fill="#1f2933">ESP32-C6-DevKitM-1</text>
+<line x1="429" y1="108" x2="455" y2="108" stroke="#1f2933" stroke-width="1.2"/>
+<text x="460" y="111.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">3V3</text>
+<text x="442" y="105" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J1-1</text>
+<text x="424" y="111.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#c0392b">+3V3</text>
+<line x1="429" y1="128" x2="455" y2="128" stroke="#1f2933" stroke-width="1.2"/>
+<text x="460" y="131.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">RST</text>
+<text x="442" y="125" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J1-2</text>
+<line x1="425" y1="124" x2="433" y2="132" stroke="#999" stroke-width="1.2"/>
+<line x1="425" y1="132" x2="433" y2="124" stroke="#999" stroke-width="1.2"/>
+<line x1="429" y1="148" x2="455" y2="148" stroke="#1f2933" stroke-width="1.2"/>
+<text x="460" y="151.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">IO2</text>
+<text x="442" y="145" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J1-3</text>
+<text x="424" y="151.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#12704f">IO2</text>
+<line x1="429" y1="168" x2="455" y2="168" stroke="#1f2933" stroke-width="1.2"/>
+<text x="460" y="171.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">IO3</text>
+<text x="442" y="165" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J1-4</text>
+<text x="424" y="171.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#12704f">IO3</text>
+<line x1="429" y1="188" x2="455" y2="188" stroke="#1f2933" stroke-width="1.2"/>
+<text x="460" y="191.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">IO4</text>
+<text x="442" y="185" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J1-5</text>
+<text x="424" y="191.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#12704f">IO4</text>
+<line x1="429" y1="208" x2="455" y2="208" stroke="#1f2933" stroke-width="1.2"/>
+<text x="460" y="211.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">IO5</text>
+<text x="442" y="205" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J1-6</text>
+<text x="424" y="211.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#12704f">IO5</text>
+<line x1="429" y1="228" x2="455" y2="228" stroke="#1f2933" stroke-width="1.2"/>
+<text x="460" y="231.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">IO0</text>
+<text x="442" y="225" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J1-7</text>
+<line x1="425" y1="224" x2="433" y2="232" stroke="#999" stroke-width="1.2"/>
+<line x1="425" y1="232" x2="433" y2="224" stroke="#999" stroke-width="1.2"/>
+<line x1="429" y1="248" x2="455" y2="248" stroke="#1f2933" stroke-width="1.2"/>
+<text x="460" y="251.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">IO1</text>
+<text x="442" y="245" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J1-8</text>
+<line x1="425" y1="244" x2="433" y2="252" stroke="#999" stroke-width="1.2"/>
+<line x1="425" y1="252" x2="433" y2="244" stroke="#999" stroke-width="1.2"/>
+<line x1="429" y1="268" x2="455" y2="268" stroke="#1f2933" stroke-width="1.2"/>
+<text x="460" y="271.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">IO8</text>
+<text x="442" y="265" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J1-9</text>
+<line x1="425" y1="264" x2="433" y2="272" stroke="#999" stroke-width="1.2"/>
+<line x1="425" y1="272" x2="433" y2="264" stroke="#999" stroke-width="1.2"/>
+<line x1="429" y1="288" x2="455" y2="288" stroke="#1f2933" stroke-width="1.2"/>
+<text x="460" y="291.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">IO6</text>
+<text x="442" y="285" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J1-10</text>
+<text x="424" y="291.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#12704f">IO6</text>
+<line x1="429" y1="308" x2="455" y2="308" stroke="#1f2933" stroke-width="1.2"/>
+<text x="460" y="311.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">IO7</text>
+<text x="442" y="305" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J1-11</text>
+<text x="424" y="311.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#12704f">IO7</text>
+<line x1="429" y1="328" x2="455" y2="328" stroke="#1f2933" stroke-width="1.2"/>
+<text x="460" y="331.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">IO14</text>
+<text x="442" y="325" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J1-12</text>
+<line x1="425" y1="324" x2="433" y2="332" stroke="#999" stroke-width="1.2"/>
+<line x1="425" y1="332" x2="433" y2="324" stroke="#999" stroke-width="1.2"/>
+<line x1="429" y1="348" x2="455" y2="348" stroke="#1f2933" stroke-width="1.2"/>
+<text x="460" y="351.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">GND</text>
+<text x="442" y="345" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J1-13</text>
+<text x="424" y="351.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#555">GND</text>
+<line x1="429" y1="368" x2="455" y2="368" stroke="#1f2933" stroke-width="1.2"/>
+<text x="460" y="371.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">5V</text>
+<text x="442" y="365" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J1-14</text>
+<text x="424" y="371.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#b9770e">+5V</text>
+<line x1="429" y1="388" x2="455" y2="388" stroke="#1f2933" stroke-width="1.2"/>
+<text x="460" y="391.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">GND</text>
+<text x="442" y="385" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J1-15</text>
+<text x="424" y="391.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#555">GND</text>
+<line x1="605" y1="108" x2="631" y2="108" stroke="#1f2933" stroke-width="1.2"/>
+<text x="600" y="111.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">GND</text>
+<text x="618" y="105" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J3-1</text>
+<text x="636" y="111.5" font-size="9.5" text-anchor="start" font-weight="600" fill="#555">GND</text>
+<line x1="605" y1="128" x2="631" y2="128" stroke="#1f2933" stroke-width="1.2"/>
+<text x="600" y="131.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">TX</text>
+<text x="618" y="125" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J3-2</text>
+<line x1="627" y1="124" x2="635" y2="132" stroke="#999" stroke-width="1.2"/>
+<line x1="627" y1="132" x2="635" y2="124" stroke="#999" stroke-width="1.2"/>
+<line x1="605" y1="148" x2="631" y2="148" stroke="#1f2933" stroke-width="1.2"/>
+<text x="600" y="151.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">RX</text>
+<text x="618" y="145" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J3-3</text>
+<line x1="627" y1="144" x2="635" y2="152" stroke="#999" stroke-width="1.2"/>
+<line x1="627" y1="152" x2="635" y2="144" stroke="#999" stroke-width="1.2"/>
+<line x1="605" y1="168" x2="631" y2="168" stroke="#1f2933" stroke-width="1.2"/>
+<text x="600" y="171.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">IO23</text>
+<text x="618" y="165" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J3-4</text>
+<text x="636" y="171.5" font-size="9.5" text-anchor="start" font-weight="600" fill="#1d6fb8">LORA_MOSI</text>
+<line x1="605" y1="188" x2="631" y2="188" stroke="#1f2933" stroke-width="1.2"/>
+<text x="600" y="191.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">IO22</text>
+<text x="618" y="185" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J3-5</text>
+<text x="636" y="191.5" font-size="9.5" text-anchor="start" font-weight="600" fill="#1d6fb8">LORA_MISO</text>
+<line x1="605" y1="208" x2="631" y2="208" stroke="#1f2933" stroke-width="1.2"/>
+<text x="600" y="211.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">IO21</text>
+<text x="618" y="205" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J3-6</text>
+<text x="636" y="211.5" font-size="9.5" text-anchor="start" font-weight="600" fill="#1d6fb8">LORA_SCK</text>
+<line x1="605" y1="228" x2="631" y2="228" stroke="#1f2933" stroke-width="1.2"/>
+<text x="600" y="231.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">IO20</text>
+<text x="618" y="225" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J3-7</text>
+<text x="636" y="231.5" font-size="9.5" text-anchor="start" font-weight="600" fill="#1d6fb8">LORA_DIO0</text>
+<line x1="605" y1="248" x2="631" y2="248" stroke="#1f2933" stroke-width="1.2"/>
+<text x="600" y="251.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">IO19</text>
+<text x="618" y="245" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J3-8</text>
+<text x="636" y="251.5" font-size="9.5" text-anchor="start" font-weight="600" fill="#1d6fb8">LORA_RST</text>
+<line x1="605" y1="268" x2="631" y2="268" stroke="#1f2933" stroke-width="1.2"/>
+<text x="600" y="271.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">IO18</text>
+<text x="618" y="265" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J3-9</text>
+<text x="636" y="271.5" font-size="9.5" text-anchor="start" font-weight="600" fill="#1d6fb8">LORA_NSS</text>
+<line x1="605" y1="288" x2="631" y2="288" stroke="#1f2933" stroke-width="1.2"/>
+<text x="600" y="291.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">IO15</text>
+<text x="618" y="285" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J3-10</text>
+<line x1="627" y1="284" x2="635" y2="292" stroke="#999" stroke-width="1.2"/>
+<line x1="627" y1="292" x2="635" y2="284" stroke="#999" stroke-width="1.2"/>
+<line x1="605" y1="308" x2="631" y2="308" stroke="#1f2933" stroke-width="1.2"/>
+<text x="600" y="311.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">IO9</text>
+<text x="618" y="305" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J3-11</text>
+<line x1="627" y1="304" x2="635" y2="312" stroke="#999" stroke-width="1.2"/>
+<line x1="627" y1="312" x2="635" y2="304" stroke="#999" stroke-width="1.2"/>
+<line x1="605" y1="328" x2="631" y2="328" stroke="#1f2933" stroke-width="1.2"/>
+<text x="600" y="331.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">GND</text>
+<text x="618" y="325" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J3-12</text>
+<text x="636" y="331.5" font-size="9.5" text-anchor="start" font-weight="600" fill="#555">GND</text>
+<line x1="605" y1="348" x2="631" y2="348" stroke="#1f2933" stroke-width="1.2"/>
+<text x="600" y="351.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">IO13</text>
+<text x="618" y="345" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J3-13</text>
+<line x1="627" y1="344" x2="635" y2="352" stroke="#999" stroke-width="1.2"/>
+<line x1="627" y1="352" x2="635" y2="344" stroke="#999" stroke-width="1.2"/>
+<line x1="605" y1="368" x2="631" y2="368" stroke="#1f2933" stroke-width="1.2"/>
+<text x="600" y="371.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">IO12</text>
+<text x="618" y="365" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J3-14</text>
+<line x1="627" y1="364" x2="635" y2="372" stroke="#999" stroke-width="1.2"/>
+<line x1="627" y1="372" x2="635" y2="364" stroke="#999" stroke-width="1.2"/>
+<line x1="605" y1="388" x2="631" y2="388" stroke="#1f2933" stroke-width="1.2"/>
+<text x="600" y="391.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">GND</text>
+<text x="618" y="385" font-size="7" text-anchor="middle" font-weight="400" fill="#777">J3-15</text>
+<text x="636" y="391.5" font-size="9.5" text-anchor="start" font-weight="600" fill="#555">GND</text>
+<text x="530" y="430" font-size="8.5" text-anchor="middle" font-weight="400" fill="#777">κεραία WiFi/Zigbee: πάνω άκρη · USB: κάτω άκρη</text>
+<rect x="850" y="110" width="130" height="176" fill="#fffbea" stroke="#1f2933" stroke-width="1.3"/>
+<text x="915.0" y="102" font-size="11" text-anchor="middle" font-weight="700" fill="#1f2933">U2</text>
+<text x="915.0" y="300" font-size="10" text-anchor="middle" font-weight="600" fill="#1f2933">Ra-02 SX1278 breakout (433 MHz)</text>
+<line x1="824" y1="128" x2="850" y2="128" stroke="#1f2933" stroke-width="1.2"/>
+<text x="855" y="131.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">GND</text>
+<text x="837" y="125" font-size="7" text-anchor="middle" font-weight="400" fill="#777">1</text>
+<text x="819" y="131.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#555">GND</text>
+<line x1="824" y1="148" x2="850" y2="148" stroke="#1f2933" stroke-width="1.2"/>
+<text x="855" y="151.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">GND</text>
+<text x="837" y="145" font-size="7" text-anchor="middle" font-weight="400" fill="#777">2</text>
+<text x="819" y="151.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#555">GND</text>
+<line x1="824" y1="168" x2="850" y2="168" stroke="#1f2933" stroke-width="1.2"/>
+<text x="855" y="171.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">3V3</text>
+<text x="837" y="165" font-size="7" text-anchor="middle" font-weight="400" fill="#777">3</text>
+<text x="819" y="171.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#c0392b">+3V3</text>
+<line x1="824" y1="188" x2="850" y2="188" stroke="#1f2933" stroke-width="1.2"/>
+<text x="855" y="191.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">RESET</text>
+<text x="837" y="185" font-size="7" text-anchor="middle" font-weight="400" fill="#777">4</text>
+<text x="819" y="191.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#1d6fb8">LORA_RST</text>
+<line x1="824" y1="208" x2="850" y2="208" stroke="#1f2933" stroke-width="1.2"/>
+<text x="855" y="211.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">DIO0</text>
+<text x="837" y="205" font-size="7" text-anchor="middle" font-weight="400" fill="#777">5</text>
+<text x="819" y="211.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#1d6fb8">LORA_DIO0</text>
+<line x1="824" y1="228" x2="850" y2="228" stroke="#1f2933" stroke-width="1.2"/>
+<text x="855" y="231.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">DIO1</text>
+<text x="837" y="225" font-size="7" text-anchor="middle" font-weight="400" fill="#777">6</text>
+<line x1="820" y1="224" x2="828" y2="232" stroke="#999" stroke-width="1.2"/>
+<line x1="820" y1="232" x2="828" y2="224" stroke="#999" stroke-width="1.2"/>
+<line x1="824" y1="248" x2="850" y2="248" stroke="#1f2933" stroke-width="1.2"/>
+<text x="855" y="251.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">DIO2</text>
+<text x="837" y="245" font-size="7" text-anchor="middle" font-weight="400" fill="#777">7</text>
+<line x1="820" y1="244" x2="828" y2="252" stroke="#999" stroke-width="1.2"/>
+<line x1="820" y1="252" x2="828" y2="244" stroke="#999" stroke-width="1.2"/>
+<line x1="824" y1="268" x2="850" y2="268" stroke="#1f2933" stroke-width="1.2"/>
+<text x="855" y="271.5" font-size="9.5" text-anchor="start" font-weight="400" fill="#1f2933">DIO3</text>
+<text x="837" y="265" font-size="7" text-anchor="middle" font-weight="400" fill="#777">8</text>
+<line x1="820" y1="264" x2="828" y2="272" stroke="#999" stroke-width="1.2"/>
+<line x1="820" y1="272" x2="828" y2="264" stroke="#999" stroke-width="1.2"/>
+<line x1="980" y1="128" x2="1006" y2="128" stroke="#1f2933" stroke-width="1.2"/>
+<text x="975" y="131.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">GND</text>
+<text x="993" y="125" font-size="7" text-anchor="middle" font-weight="400" fill="#777">16</text>
+<text x="1011" y="131.5" font-size="9.5" text-anchor="start" font-weight="600" fill="#555">GND</text>
+<line x1="980" y1="148" x2="1006" y2="148" stroke="#1f2933" stroke-width="1.2"/>
+<text x="975" y="151.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">NSS</text>
+<text x="993" y="145" font-size="7" text-anchor="middle" font-weight="400" fill="#777">15</text>
+<text x="1011" y="151.5" font-size="9.5" text-anchor="start" font-weight="600" fill="#1d6fb8">LORA_NSS</text>
+<line x1="980" y1="168" x2="1006" y2="168" stroke="#1f2933" stroke-width="1.2"/>
+<text x="975" y="171.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">MOSI</text>
+<text x="993" y="165" font-size="7" text-anchor="middle" font-weight="400" fill="#777">14</text>
+<text x="1011" y="171.5" font-size="9.5" text-anchor="start" font-weight="600" fill="#1d6fb8">LORA_MOSI</text>
+<line x1="980" y1="188" x2="1006" y2="188" stroke="#1f2933" stroke-width="1.2"/>
+<text x="975" y="191.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">MISO</text>
+<text x="993" y="185" font-size="7" text-anchor="middle" font-weight="400" fill="#777">13</text>
+<text x="1011" y="191.5" font-size="9.5" text-anchor="start" font-weight="600" fill="#1d6fb8">LORA_MISO</text>
+<line x1="980" y1="208" x2="1006" y2="208" stroke="#1f2933" stroke-width="1.2"/>
+<text x="975" y="211.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">SCK</text>
+<text x="993" y="205" font-size="7" text-anchor="middle" font-weight="400" fill="#777">12</text>
+<text x="1011" y="211.5" font-size="9.5" text-anchor="start" font-weight="600" fill="#1d6fb8">LORA_SCK</text>
+<line x1="980" y1="228" x2="1006" y2="228" stroke="#1f2933" stroke-width="1.2"/>
+<text x="975" y="231.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">DIO5</text>
+<text x="993" y="225" font-size="7" text-anchor="middle" font-weight="400" fill="#777">11</text>
+<line x1="1002" y1="224" x2="1010" y2="232" stroke="#999" stroke-width="1.2"/>
+<line x1="1002" y1="232" x2="1010" y2="224" stroke="#999" stroke-width="1.2"/>
+<line x1="980" y1="248" x2="1006" y2="248" stroke="#1f2933" stroke-width="1.2"/>
+<text x="975" y="251.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">DIO4</text>
+<text x="993" y="245" font-size="7" text-anchor="middle" font-weight="400" fill="#777">10</text>
+<line x1="1002" y1="244" x2="1010" y2="252" stroke="#999" stroke-width="1.2"/>
+<line x1="1002" y1="252" x2="1010" y2="244" stroke="#999" stroke-width="1.2"/>
+<line x1="980" y1="268" x2="1006" y2="268" stroke="#1f2933" stroke-width="1.2"/>
+<text x="975" y="271.5" font-size="9.5" text-anchor="end" font-weight="400" fill="#1f2933">GND</text>
+<text x="993" y="265" font-size="7" text-anchor="middle" font-weight="400" fill="#777">9</text>
+<text x="1011" y="271.5" font-size="9.5" text-anchor="start" font-weight="600" fill="#555">GND</text>
+<text x="800" y="360" font-size="10" text-anchor="start" font-weight="700" fill="#1f2933">Αποσύζευξη κοντά στο 3V3 του U2</text>
+<line x1="830" y1="382" x2="830" y2="398" stroke="#1f2933" stroke-width="1.2"/>
+<line x1="818" y1="398" x2="842" y2="398" stroke="#1f2933" stroke-width="2"/>
+<line x1="818" y1="405" x2="842" y2="405" stroke="#1f2933" stroke-width="2"/>
+<line x1="830" y1="405" x2="830" y2="422" stroke="#1f2933" stroke-width="1.2"/>
+<text x="830" y="378" font-size="9.5" text-anchor="middle" font-weight="600" fill="#c0392b">+3V3</text>
+<text x="830" y="434" font-size="9.5" text-anchor="middle" font-weight="600" fill="#555">GND</text>
+<text x="848" y="400" font-size="10" text-anchor="start" font-weight="700" fill="#1f2933">C1</text>
+<text x="848" y="413" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">10 µF</text>
+<line x1="940" y1="382" x2="940" y2="398" stroke="#1f2933" stroke-width="1.2"/>
+<line x1="928" y1="398" x2="952" y2="398" stroke="#1f2933" stroke-width="2"/>
+<line x1="928" y1="405" x2="952" y2="405" stroke="#1f2933" stroke-width="2"/>
+<line x1="940" y1="405" x2="940" y2="422" stroke="#1f2933" stroke-width="1.2"/>
+<text x="940" y="378" font-size="9.5" text-anchor="middle" font-weight="600" fill="#c0392b">+3V3</text>
+<text x="940" y="434" font-size="9.5" text-anchor="middle" font-weight="600" fill="#555">GND</text>
+<text x="958" y="400" font-size="10" text-anchor="start" font-weight="700" fill="#1f2933">C2</text>
+<text x="958" y="413" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">100 nF</text>
+<text x="800" y="470" font-size="10" text-anchor="start" font-weight="700" fill="#1f2933">J_PWR (προαιρετικό): εξωτερική τροφοδοσία 5 V</text>
+<rect x="860" y="484" width="46" height="44" fill="#eaf4ff" stroke="#1f2933" stroke-width="1.3"/>
+<line x1="838" y1="498" x2="860" y2="498" stroke="#1f2933" stroke-width="1.2"/>
+<text x="865" y="501.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">1</text>
+<text x="833" y="501.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#b9770e">+5V</text>
+<line x1="838" y1="516" x2="860" y2="516" stroke="#1f2933" stroke-width="1.2"/>
+<text x="865" y="519.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">2</text>
+<text x="833" y="519.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#555">GND</text>
+<text x="60" y="82" font-size="10" text-anchor="start" font-weight="700" fill="#1f2933">Βύσματα περιφερειακών 1x3 (S = σήμα, V = 3V3, G = GND)</text>
+<rect x="110" y="108" width="46" height="62" fill="#eaf4ff" stroke="#1f2933" stroke-width="1.3"/>
+<text x="133" y="102" font-size="10.5" text-anchor="middle" font-weight="700" fill="#1f2933">P2</text>
+<line x1="88" y1="122" x2="110" y2="122" stroke="#1f2933" stroke-width="1.2"/>
+<text x="115" y="125.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">1 S</text>
+<text x="83" y="125.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#12704f">IO2</text>
+<line x1="88" y1="140" x2="110" y2="140" stroke="#1f2933" stroke-width="1.2"/>
+<text x="115" y="143.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">2 V</text>
+<text x="83" y="143.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#c0392b">+3V3</text>
+<line x1="88" y1="158" x2="110" y2="158" stroke="#1f2933" stroke-width="1.2"/>
+<text x="115" y="161.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">3 G</text>
+<text x="83" y="161.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#555">GND</text>
+<text x="122" y="184" font-size="8.3" text-anchor="middle" font-weight="400" fill="#333">A: κουμπί LoRa</text>
+<text x="122" y="196" font-size="8.3" text-anchor="middle" font-weight="400" fill="#333">B: LED LoRa</text>
+<rect x="280" y="108" width="46" height="62" fill="#eaf4ff" stroke="#1f2933" stroke-width="1.3"/>
+<text x="303" y="102" font-size="10.5" text-anchor="middle" font-weight="700" fill="#1f2933">P3</text>
+<line x1="258" y1="122" x2="280" y2="122" stroke="#1f2933" stroke-width="1.2"/>
+<text x="285" y="125.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">1 S</text>
+<text x="253" y="125.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#12704f">IO3</text>
+<line x1="258" y1="140" x2="280" y2="140" stroke="#1f2933" stroke-width="1.2"/>
+<text x="285" y="143.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">2 V</text>
+<text x="253" y="143.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#c0392b">+3V3</text>
+<line x1="258" y1="158" x2="280" y2="158" stroke="#1f2933" stroke-width="1.2"/>
+<text x="285" y="161.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">3 G</text>
+<text x="253" y="161.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#555">GND</text>
+<text x="292" y="184" font-size="8.3" text-anchor="middle" font-weight="400" fill="#333">A: κουμπί Zigbee</text>
+<text x="292" y="196" font-size="8.3" text-anchor="middle" font-weight="400" fill="#333">B: LED Zigbee</text>
+<rect x="110" y="220" width="46" height="62" fill="#eaf4ff" stroke="#1f2933" stroke-width="1.3"/>
+<text x="133" y="214" font-size="10.5" text-anchor="middle" font-weight="700" fill="#1f2933">P4</text>
+<line x1="88" y1="234" x2="110" y2="234" stroke="#1f2933" stroke-width="1.2"/>
+<text x="115" y="237.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">1 S</text>
+<text x="83" y="237.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#12704f">IO4</text>
+<line x1="88" y1="252" x2="110" y2="252" stroke="#1f2933" stroke-width="1.2"/>
+<text x="115" y="255.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">2 V</text>
+<text x="83" y="255.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#c0392b">+3V3</text>
+<line x1="88" y1="270" x2="110" y2="270" stroke="#1f2933" stroke-width="1.2"/>
+<text x="115" y="273.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">3 G</text>
+<text x="83" y="273.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#555">GND</text>
+<text x="122" y="296" font-size="8.3" text-anchor="middle" font-weight="400" fill="#333">A: αισθητήρας νερού</text>
+<text x="122" y="308" font-size="8.3" text-anchor="middle" font-weight="400" fill="#333">B: alarm φλόγας</text>
+<rect x="280" y="220" width="46" height="62" fill="#eaf4ff" stroke="#1f2933" stroke-width="1.3"/>
+<text x="303" y="214" font-size="10.5" text-anchor="middle" font-weight="700" fill="#1f2933">P5</text>
+<line x1="258" y1="234" x2="280" y2="234" stroke="#1f2933" stroke-width="1.2"/>
+<text x="285" y="237.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">1 S</text>
+<text x="253" y="237.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#12704f">IO5</text>
+<line x1="258" y1="252" x2="280" y2="252" stroke="#1f2933" stroke-width="1.2"/>
+<text x="285" y="255.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">2 V</text>
+<text x="253" y="255.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#c0392b">+3V3</text>
+<line x1="258" y1="270" x2="280" y2="270" stroke="#1f2933" stroke-width="1.2"/>
+<text x="285" y="273.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">3 G</text>
+<text x="253" y="273.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#555">GND</text>
+<text x="292" y="296" font-size="8.3" text-anchor="middle" font-weight="400" fill="#333">A: ποτενσιόμετρο</text>
+<text x="292" y="308" font-size="8.3" text-anchor="middle" font-weight="400" fill="#333">B: (RGB κόκκινο, JP1)</text>
+<rect x="110" y="332" width="46" height="62" fill="#eaf4ff" stroke="#1f2933" stroke-width="1.3"/>
+<text x="133" y="326" font-size="10.5" text-anchor="middle" font-weight="700" fill="#1f2933">P6</text>
+<line x1="88" y1="346" x2="110" y2="346" stroke="#1f2933" stroke-width="1.2"/>
+<text x="115" y="349.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">1 S</text>
+<text x="83" y="349.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#12704f">IO6</text>
+<line x1="88" y1="364" x2="110" y2="364" stroke="#1f2933" stroke-width="1.2"/>
+<text x="115" y="367.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">2 V</text>
+<text x="83" y="367.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#c0392b">+3V3</text>
+<line x1="88" y1="382" x2="110" y2="382" stroke="#1f2933" stroke-width="1.2"/>
+<text x="115" y="385.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">3 G</text>
+<text x="83" y="385.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#555">GND</text>
+<text x="122" y="408" font-size="8.3" text-anchor="middle" font-weight="400" fill="#333">A: αισθητήρας φλόγας</text>
+<text x="122" y="420" font-size="8.3" text-anchor="middle" font-weight="400" fill="#333">B: (RGB πράσινο, JP1)</text>
+<rect x="280" y="332" width="46" height="62" fill="#eaf4ff" stroke="#1f2933" stroke-width="1.3"/>
+<text x="303" y="326" font-size="10.5" text-anchor="middle" font-weight="700" fill="#1f2933">P7</text>
+<line x1="258" y1="346" x2="280" y2="346" stroke="#1f2933" stroke-width="1.2"/>
+<text x="285" y="349.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">1 S</text>
+<text x="253" y="349.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#12704f">IO7</text>
+<line x1="258" y1="364" x2="280" y2="364" stroke="#1f2933" stroke-width="1.2"/>
+<text x="285" y="367.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">2 V</text>
+<text x="253" y="367.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#c0392b">+3V3</text>
+<line x1="258" y1="382" x2="280" y2="382" stroke="#1f2933" stroke-width="1.2"/>
+<text x="285" y="385.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">3 G</text>
+<text x="253" y="385.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#555">GND</text>
+<text x="292" y="408" font-size="8.3" text-anchor="middle" font-weight="400" fill="#333">A: ελεύθερο</text>
+<text x="292" y="420" font-size="8.3" text-anchor="middle" font-weight="400" fill="#333">B: (RGB μπλε, JP1)</text>
+<text x="60" y="462" font-size="10" text-anchor="start" font-weight="700" fill="#1f2933">RGB LED (μόνο για Node B: βάλε τα 3 jumpers στο JP1)</text>
+<text x="101" y="499.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#12704f">IO5</text>
+<line x1="106" y1="496" x2="130" y2="496" stroke="#1f2933" stroke-width="1.2"/>
+<rect x="130" y="488" width="30" height="16" fill="#eaf4ff" stroke="#1f2933" stroke-width="1.3"/>
+<text x="145" y="484" font-size="7.5" text-anchor="middle" font-weight="400" fill="#555">JP1 1-2</text>
+<line x1="160" y1="496" x2="184" y2="496" stroke="#1f2933" stroke-width="1.2"/>
+<rect x="184" y="489" width="44" height="14" fill="#fff" stroke="#1f2933" stroke-width="1.3"/>
+<text x="206" y="499.5" font-size="8.5" text-anchor="middle" font-weight="400" fill="#1f2933">220 Ω</text>
+<text x="206" y="485" font-size="9" text-anchor="middle" font-weight="700" fill="#1f2933">R1</text>
+<line x1="228" y1="496" x2="286" y2="496" stroke="#1f2933" stroke-width="1.2"/>
+<text x="101" y="533.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#12704f">IO6</text>
+<line x1="106" y1="530" x2="130" y2="530" stroke="#1f2933" stroke-width="1.2"/>
+<rect x="130" y="522" width="30" height="16" fill="#eaf4ff" stroke="#1f2933" stroke-width="1.3"/>
+<text x="145" y="518" font-size="7.5" text-anchor="middle" font-weight="400" fill="#555">JP1 3-4</text>
+<line x1="160" y1="530" x2="184" y2="530" stroke="#1f2933" stroke-width="1.2"/>
+<rect x="184" y="523" width="44" height="14" fill="#fff" stroke="#1f2933" stroke-width="1.3"/>
+<text x="206" y="533.5" font-size="8.5" text-anchor="middle" font-weight="400" fill="#1f2933">220 Ω</text>
+<text x="206" y="519" font-size="9" text-anchor="middle" font-weight="700" fill="#1f2933">R2</text>
+<line x1="228" y1="530" x2="286" y2="530" stroke="#1f2933" stroke-width="1.2"/>
+<text x="101" y="567.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#12704f">IO7</text>
+<line x1="106" y1="564" x2="130" y2="564" stroke="#1f2933" stroke-width="1.2"/>
+<rect x="130" y="556" width="30" height="16" fill="#eaf4ff" stroke="#1f2933" stroke-width="1.3"/>
+<text x="145" y="552" font-size="7.5" text-anchor="middle" font-weight="400" fill="#555">JP1 5-6</text>
+<line x1="160" y1="564" x2="184" y2="564" stroke="#1f2933" stroke-width="1.2"/>
+<rect x="184" y="557" width="44" height="14" fill="#fff" stroke="#1f2933" stroke-width="1.3"/>
+<text x="206" y="567.5" font-size="8.5" text-anchor="middle" font-weight="400" fill="#1f2933">220 Ω</text>
+<text x="206" y="553" font-size="9" text-anchor="middle" font-weight="700" fill="#1f2933">R3</text>
+<line x1="228" y1="564" x2="286" y2="564" stroke="#1f2933" stroke-width="1.2"/>
+<rect x="286" y="484" width="96" height="92" fill="#fffbea" stroke="#1f2933" stroke-width="1.3"/>
+<text x="334" y="478" font-size="10.5" text-anchor="middle" font-weight="700" fill="#1f2933">D1</text>
+<text x="294" y="499.5" font-size="10" text-anchor="start" font-weight="700" fill="#d33">R</text>
+<text x="294" y="533.5" font-size="10" text-anchor="start" font-weight="700" fill="#2a2">G</text>
+<text x="294" y="567.5" font-size="10" text-anchor="start" font-weight="700" fill="#36c">B</text>
+<text x="346" y="526" font-size="8.5" text-anchor="middle" font-weight="400" fill="#1f2933">RGB 5 mm</text>
+<text x="346" y="539" font-size="8.5" text-anchor="middle" font-weight="400" fill="#1f2933">κοινή κάθοδος</text>
+<line x1="334" y1="576" x2="334" y2="592" stroke="#1f2933" stroke-width="1.2"/>
+<text x="334" y="605" font-size="9.5" text-anchor="middle" font-weight="600" fill="#555">GND</text>
+<text x="800" y="590" font-size="10" text-anchor="start" font-weight="700" fill="#1f2933">Κουμπιά 12 × 12 mm πάνω στο PCB (μόνο για Node A)</text>
+<text x="841" y="623.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#12704f">IO2</text>
+<line x1="846" y1="620" x2="880" y2="620" stroke="#1f2933" stroke-width="1.2"/>
+<circle cx="884" cy="620" r="3.5" fill="#fff" stroke="#1f2933" stroke-width="1.3"/><circle cx="916" cy="620" r="3.5" fill="#fff" stroke="#1f2933" stroke-width="1.3"/>
+<line x1="886" y1="611" x2="914" y2="617" stroke="#1f2933" stroke-width="1.2"/>
+<line x1="920" y1="620" x2="950" y2="620" stroke="#1f2933" stroke-width="1.2"/>
+<text x="900" y="606" font-size="9.5" text-anchor="middle" font-weight="700" fill="#1f2933">SW1</text>
+<text x="880" y="635" font-size="7" text-anchor="middle" font-weight="400" fill="#777">pad 1</text>
+<text x="920" y="635" font-size="7" text-anchor="middle" font-weight="400" fill="#777">pad 4</text>
+<text x="956" y="623.5" font-size="9.5" text-anchor="start" font-weight="600" fill="#555">GND</text>
+<text x="996" y="623.5" font-size="9" text-anchor="start" font-weight="400" fill="#333">κουμπί LoRa</text>
+<text x="841" y="663.5" font-size="9.5" text-anchor="end" font-weight="600" fill="#12704f">IO3</text>
+<line x1="846" y1="660" x2="880" y2="660" stroke="#1f2933" stroke-width="1.2"/>
+<circle cx="884" cy="660" r="3.5" fill="#fff" stroke="#1f2933" stroke-width="1.3"/><circle cx="916" cy="660" r="3.5" fill="#fff" stroke="#1f2933" stroke-width="1.3"/>
+<line x1="886" y1="651" x2="914" y2="657" stroke="#1f2933" stroke-width="1.2"/>
+<line x1="920" y1="660" x2="950" y2="660" stroke="#1f2933" stroke-width="1.2"/>
+<text x="900" y="646" font-size="9.5" text-anchor="middle" font-weight="700" fill="#1f2933">SW2</text>
+<text x="880" y="675" font-size="7" text-anchor="middle" font-weight="400" fill="#777">pad 1</text>
+<text x="920" y="675" font-size="7" text-anchor="middle" font-weight="400" fill="#777">pad 4</text>
+<text x="956" y="663.5" font-size="9.5" text-anchor="start" font-weight="600" fill="#555">GND</text>
+<text x="996" y="663.5" font-size="9" text-anchor="start" font-weight="400" fill="#333">κουμπί Zigbee</text>
+<text x="800" y="694" font-size="8.5" text-anchor="start" font-weight="400" fill="#52606d">Εσωτερική pull-up του ESP32: στον κώδικα BTN_TO_GND 1.</text>
+<text x="800" y="707" font-size="8.5" text-anchor="start" font-weight="400" fill="#52606d">Χρησιμοποίησε τα ΔΙΑΓΩΝΙΑ pads (1 και 4) του κουμπιού.</text>
+<text x="60" y="648" font-size="10" text-anchor="start" font-weight="700" fill="#1f2933">Υπόμνημα</text>
+<line x1="60" y1="664" x2="84" y2="664" stroke="#c0392b" stroke-width="3"/>
+<text x="92" y="667.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">+3V3: από το pin 3V3 της DevKitM-1 προς Ra-02 και βύσματα</text>
+<line x1="60" y1="680" x2="84" y2="680" stroke="#555" stroke-width="3"/>
+<text x="92" y="683.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">GND: κοινή γείωση (όλα τα G της DevKitM-1 και του Ra-02)</text>
+<line x1="60" y1="696" x2="84" y2="696" stroke="#1d6fb8" stroke-width="3"/>
+<text x="92" y="699.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">LORA_*: SPI και σήματα ελέγχου προς το Ra-02</text>
+<line x1="60" y1="712" x2="84" y2="712" stroke="#12704f" stroke-width="3"/>
+<text x="92" y="715.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">IO2…IO7: περιφερειακά (αισθητήρες, κουμπιά, LED)</text>
+<line x1="64" y1="732" x2="72" y2="740" stroke="#999" stroke-width="1.2"/>
+<line x1="64" y1="740" x2="72" y2="732" stroke="#999" stroke-width="1.2"/>
+<text x="92" y="739.5" font-size="9" text-anchor="start" font-weight="400" fill="#1f2933">✕ = δεν συνδέεται (IO8 = RGB πάνω στην DevKitM-1, IO9 = BOOT, IO12/13 = USB, TX/RX = σειριακή)</text>
+<text x="60" y="760" font-size="9" text-anchor="start" font-weight="400" fill="#52606d">Μικροί γκρι αριθμοί = αριθμός pad στο footprint (J1-n / J3-n για την DevKitM-1, 1–16 για το Ra-02).</text>
+<text x="1102" y="786" font-size="8.5" text-anchor="end" font-weight="400" fill="#777">thesis-lora-zigbee · carrier v1 · 27/11/2026</text>
+</svg>
+<h2 class="pb">Λίστα συνδέσεων (netlist)</h2>
+<table><tr><th style="width:13%">Δίκτυο</th><th style="width:30%">Από την DevKitM-1 (U1)</th><th>Προς</th></tr><tr><td>+3V3</td><td>U1 J1-1 (3V3)</td><td>U2 pad 3 · P2…P7 pin 2 · C1 · C2</td></tr><tr><td>GND</td><td>U1 J1-13, J1-15, J3-1, J3-12, J3-15</td><td>U2 pads 1, 2, 9, 16 · P2…P7 pin 3 · C1 · C2 · D1 κάθοδος · J_PWR 2</td></tr><tr><td>+5V</td><td>U1 J1-14 (5V)</td><td>J_PWR 1 (προαιρετικό)</td></tr><tr><td>LORA_SCK</td><td>U1 J3-6 (GPIO21)</td><td>U2 pad 12 (SCK)</td></tr><tr><td>LORA_MISO</td><td>U1 J3-5 (GPIO22)</td><td>U2 pad 13 (MISO)</td></tr><tr><td>LORA_MOSI</td><td>U1 J3-4 (GPIO23)</td><td>U2 pad 14 (MOSI)</td></tr><tr><td>LORA_NSS</td><td>U1 J3-9 (GPIO18)</td><td>U2 pad 15 (NSS)</td></tr><tr><td>LORA_RST</td><td>U1 J3-8 (GPIO19)</td><td>U2 pad 4 (RESET)</td></tr><tr><td>LORA_DIO0</td><td>U1 J3-7 (GPIO20)</td><td>U2 pad 5 (DIO0)</td></tr><tr><td>IO2</td><td>U1 J1-3</td><td>P2 pin 1 · SW1 pad 1 (SW1 pad 4 → GND)</td></tr><tr><td>IO3</td><td>U1 J1-4</td><td>P3 pin 1 · SW2 pad 1 (SW2 pad 4 → GND)</td></tr><tr><td>IO4</td><td>U1 J1-5</td><td>P4 pin 1</td></tr><tr><td>IO5</td><td>U1 J1-6</td><td>P5 pin 1 · JP1-1 (JP1-2 → R1 → D1 κόκκινο)</td></tr><tr><td>IO6</td><td>U1 J1-10</td><td>P6 pin 1 · JP1-3 (JP1-4 → R2 → D1 πράσινο)</td></tr><tr><td>IO7</td><td>U1 J1-11</td><td>P7 pin 1 · JP1-5 (JP1-6 → R3 → D1 μπλε)</td></tr></table>
+<div class="two"><div>
+<h2>Ποιο βύσμα, τι μπαίνει</h2>
+<table><tr><th>Βύσμα</th><th>GPIO</th><th>Node A</th><th>Node B</th></tr>
+<tr><td>P2</td><td>2</td><td>Κουμπί LoRa</td><td>LED LoRa</td></tr><tr><td>P3</td><td>3</td><td>Κουμπί Zigbee</td><td>LED Zigbee</td></tr><tr><td>P4</td><td>4</td><td>Αισθητήρας νερού (αναλογικό)</td><td>Alarm φλόγας</td></tr>
+<tr><td>P5</td><td>5</td><td>Ποτενσιόμετρο (αναλογικό)</td><td>RGB κόκκινο, μέσω JP1</td></tr><tr><td>P6</td><td>6</td><td>Αισθητήρας φλόγας (αναλογικό)</td><td>RGB πράσινο, μέσω JP1</td></tr><tr><td>P7</td><td>7</td><td>ελεύθερο</td><td>RGB μπλε, μέσω JP1</td></tr><tr><td>X1, X2</td><td>—</td><td>Ελεύθερες θέσεις: έχουν 3V3 και GND. Το σήμα το ενώνεις με καλώδιο σε όποιο GPIO θες, από τις σειρές J1B / J3B</td><td>το ίδιο</td></tr></table>
+<p>Κάθε θέση έχει δύο σειρές τρυπών, ενωμένες μεταξύ τους: μία σε βήμα 2,54 mm και μία σε βήμα 2,0 mm. Στη μία κουμπώνει ο αισθητήρας, και η άλλη μένει ελεύθερη για μέτρηση ή για καλώδιο.</p>
+<p>Σειρά pins σε κάθε βύσμα: <b>1 = σήμα, 2 = 3V3, 3 = GND</b>. Το 3V3 είναι στη μέση, οπότε αν μπει βύσμα ανάποδα δεν βραχυκυκλώνει η τροφοδοσία.</p>
+</div><div>
+<h2>Υλικά (BOM)</h2>
+<table><tr><th style="width:12%">Θέση</th><th style="width:38%">Εξάρτημα</th><th>Σημείωση</th></tr><tr><td>U1</td><td>2 × θηλυκό pin header 1x15, 2.54 mm</td><td>Υποδοχή για την ESP32-C6-DevKitM-1. Απόσταση σειρών 22,86 mm</td></tr><tr><td>U2</td><td>2 × θηλυκό pin header 1x8, 2.54 mm</td><td>Υποδοχή για το Ra-02 breakout. Απόσταση σειρών 25,40 mm</td></tr><tr><td>P2–P7, X1, X2</td><td>8 θέσεις αισθητήρων, η καθεμία με δύο σειρές τρυπών ενωμένες παράλληλα</td><td>Σειρά 2,54 mm: pin header 1x3 (ή βύσμα 2,5 mm). Σειρά 2,0 mm: βύσμα τύπου JST PH 3 pin (Gravity). Κολλάς όποιο θέλεις, ή και τα δύο</td></tr><tr><td>J1B, J3B</td><td>2 × pin header 1x15, 2.54 mm (θηλυκό ή αρσενικό)</td><td>Δεύτερη σειρά δίπλα σε κάθε πλευρά της DevKitM-1: όλα τα pins του ESP32 με το όνομά τους τυπωμένο</td></tr><tr><td>SW1–SW2</td><td>2 × κουμπί (tact switch) 12 × 12 mm, διαμπερές, 4 πόδια</td><td>Κουμπί LoRa και κουμπί Zigbee. Μόνο στο Node A. Στον κώδικα: <code>BTN_TO_GND 1</code></td></tr><tr><td>JP1</td><td>1 × αρσενικό pin header 2x3 + 3 jumpers</td><td>Συνδέει το RGB LED στα IO5/6/7. Μόνο στο Node B</td></tr><tr><td>D1</td><td>RGB LED 5 mm, κοινής καθόδου</td><td>Αν είναι κοινής ανόδου: το κοινό πόδι στο +3V3 και RGB_COMMON_ANODE true</td></tr><tr><td>R1–R3</td><td>3 × αντίσταση 220 Ω</td><td>Μία ανά χρώμα</td></tr><tr><td>C1</td><td>10 µF, 10 V ή παραπάνω</td><td>Κοντά στο pin 3V3 του U2. Κρατάει την τάση όταν εκπέμπει το LoRa</td></tr><tr><td>C2</td><td>100 nF κεραμικός</td><td>Δίπλα στον C1</td></tr><tr><td>J_PWR</td><td>αρσενικό pin header 1x2 (προαιρετικό)</td><td>Τροφοδοσία 5 V χωρίς USB</td></tr></table>
+</div></div>
+<h2 class="pb">Footprints και διαστάσεις</h2>
+<table><tr><th style="width:22%">Εξάρτημα</th><th>Διαστάσεις footprint</th><th style="width:30%">Πηγή</th></tr>
+<tr><td>ESP32-C6-DevKitM-1</td><td>Πλακέτα 25,40 × 48,26 mm. Δύο σειρές 15 pins, απόσταση σειρών <b>22,86 mm</b>, βήμα 2,54 mm. Οι σειρές απέχουν 1,27 mm από τις πλάγιες άκρες. Το τελευταίο pin απέχει 11,125 mm από την άκρη των USB. Το module προεξέχει 5,37 mm πάνω από την πάνω άκρη (η κεραία)</td><td>Επίσημο σχέδιο διαστάσεων της Espressif</td></tr>
+<tr><td>Ra-02 SX1278 breakout</td><td>Δύο σειρές 8 pins, απόσταση σειρών <b>25,40 mm</b>, βήμα 2,54 mm. Πλακετάκι περίπου 20,4 × 27,7 mm. Αρίθμηση όπως σε ολοκληρωμένο: 1–8 κάτω από την αριστερή πλευρά, 9–16 πάνω από τη δεξιά</td><td>Φωτογραφία προϊόντος, εξάρτημα Fritzing, και μέτρηση στο πραγματικό module: 25,23 mm (27/11/2026). Η σειρά των pins ελέγχθηκε με φωτογραφία του module</td></tr>
+<tr><td>Κουμπί 12 × 12 mm</td><td>4 πόδια σε απόσταση <b>12,5 × 5,0 mm</b>, τρύπα 1,3 mm. Μακρόστενα pads 4,4 × 2,2 mm: το κουμπί κολλιέται είτε με τα πόδια περασμένα στις τρύπες είτε με τα πόδια επίπεδα πάνω στο pad. Σώμα 12 × 12 mm (μετρήθηκε 12,46 mm με το καπάκι)</td><td>Τυπικές διαστάσεις για tact switch 12 × 12. <b>Να ελεγχθεί με εκτύπωση 1:1 πριν την κατασκευή</b></td></tr>
+<tr><td>Θέση αισθητήρα (διπλή)</td><td>Σειρά Α: 3 τρύπες σε βήμα 2,54 mm, τρύπα 1,0 mm. Σειρά Β, 2,54 mm πιο πάνω: 3 τρύπες σε βήμα 2,0 mm, τρύπα 0,8 mm</td><td>Μετρήθηκαν στα εξαρτήματα (27/11/2026): μαύρο header, κενό 2,04 mm ανάμεσα σε pins = βήμα 2,54 mm. Λευκό βύσμα 5 pins, 8 mm από το πρώτο ως το τελευταίο pin = βήμα 2,0 mm (τύπου JST PH)</td></tr>
+<tr><td>Τρύπες pin headers</td><td>Τρύπα 1,0 mm, pad 1,7 mm</td><td>Τυπικές τιμές για pins 0,64 mm</td></tr></table>
+<p>Και τα τρία footprints, με τα σύμβολά τους, είναι στη βιβλιοθήκη <code>pcb/thesis_lora_zigbee.lbr</code> (μορφή Fusion / EAGLE).</p>
+<div class="two"><div>
+<h2>Κανόνες για το σχέδιο της πλακέτας</h2>
+<ul>
+<li><b>Κεραία του ESP32:</b> κανένας χαλκός, σε καμία στρώση, κάτω και γύρω από την κεραία. Το footprint έχει ήδη ζώνη απαγόρευσης (tRestrict / bRestrict). Το καλύτερο είναι η πάνω άκρη της DevKitM-1 να φτάνει στην άκρη του PCB, ώστε η κεραία να προεξέχει.</li>
+<li><b>Κεραία του LoRa:</b> τουλάχιστον 25–30 mm μακριά από την κεραία του ESP32, και να βγαίνει προς την αντίθετη πλευρά.</li>
+<li><b>C1 και C2:</b> όσο πιο κοντά γίνεται στο pin 3V3 του Ra-02 (pad 3).</li>
+<li><b>Πλάτος γραμμών:</b> 0,5 mm ή παραπάνω για +3V3, +5V και GND, 0,25 mm για τα σήματα.</li>
+<li><b>Γείωση:</b> επίπεδο GND στην κάτω στρώση, εκτός από τη ζώνη της κεραίας.</li>
+<li><b>USB:</b> η κάτω άκρη της DevKitM-1 προς την άκρη του PCB, για να φτάνει το καλώδιο.</li>
+<li><b>Στήριξη:</b> 4 τρύπες M3 (3,2 mm) στις γωνίες. Μέγεθος πλακέτας στο πρόχειρο σχέδιο: 100 × 50 mm.</li>
+</ul></div><div>
+<h2>Πριν στείλεις για κατασκευή</h2>
+<ul>
+<li>Τύπωσε το σχέδιο της πλακέτας σε χαρτί σε κλίμακα 1:1 και ακούμπησε πάνω του την DevKitM-1 και το Ra-02, να δεις ότι ταιριάζουν οι τρύπες.</li>
+<li>Έλεγξε τη σειρά των καλωδίων στα βύσματα των Gravity modules. Αν θες να κουμπώνει το καλώδιο Gravity απευθείας, βάλε JST PH 2.0 3 pin αντί για pin header, με την ίδια σειρά σημάτων.</li>
+<li>Τρέξε ERC στο σχηματικό και DRC στην πλακέτα με τους κανόνες του εργοστασίου.</li>
+</ul>
+<div class="note"><b>Κώδικας:</b> το PCB έχει NSS στο GPIO 18 και RST στο GPIO 19. Στο <code>noteb.ino</code> αυτά είναι τώρα ανάποδα, επειδή έτσι είναι τα καλώδια στο breadboard. Με το PCB βάλε <code>LORA_NSS 18</code> και <code>LORA_RST 19</code>.</div>
+</div></div>
+</body></html>

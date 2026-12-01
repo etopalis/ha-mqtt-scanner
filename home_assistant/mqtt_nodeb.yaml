@@ -1,0 +1,108 @@
+# =====================================================================
+#  Home Assistant — οντότητες για το Node B (LoRa + Zigbee μέσω MQTT)
+# =====================================================================
+#  Βάλε ΟΛΟ αυτό το κομμάτι στο configuration.yaml
+#  (αν έχεις ήδη "mqtt:" εκεί, πρόσθεσε μόνο τα sensor/binary_sensor μέσα του).
+#  Μετά: Developer Tools -> YAML -> Check configuration -> Restart.
+#
+#  Όλες οι οντότητες εμφανίζονται κάτω από μία συσκευή:
+#  "ESP32-C6 Node B" (Settings -> Devices & services -> MQTT).
+#  Στο όνομα κάθε οντότητας φαίνεται αν ήρθε από LoRa ή Zigbee.
+# =====================================================================
+
+mqtt:
+  sensor:
+    # ----------------------------- LoRa -----------------------------
+    - name: "Νερό (LoRa)"
+      unique_id: nodeb_lora_water_pct
+      state_topic: "home/lora/water"
+      value_template: "{{ value_json.pct }}"
+      unit_of_measurement: "%"
+      icon: mdi:water-percent
+      availability_topic: "home/nodeB/online"
+      device: &nodeb
+        identifiers: ["esp32c6_nodeb"]
+        name: "ESP32-C6 Node B"
+        manufacturer: "Thesis"
+        model: "LoRa + Zigbee gateway"
+
+    - name: "Νερό raw (LoRa)"
+      unique_id: nodeb_lora_water_raw
+      state_topic: "home/lora/water"
+      value_template: "{{ value_json.raw }}"
+      icon: mdi:water
+      availability_topic: "home/nodeB/online"
+      device: *nodeb
+
+    - name: "LoRa RSSI"
+      unique_id: nodeb_lora_rssi
+      state_topic: "home/lora/water"
+      value_template: "{{ value_json.rssi }}"
+      unit_of_measurement: "dBm"
+      device_class: signal_strength
+      entity_category: diagnostic
+      availability_topic: "home/nodeB/online"
+      device: *nodeb
+
+    - name: "LoRa SNR"
+      unique_id: nodeb_lora_snr
+      state_topic: "home/lora/water"
+      value_template: "{{ value_json.snr }}"
+      unit_of_measurement: "dB"
+      icon: mdi:signal
+      entity_category: diagnostic
+      availability_topic: "home/nodeB/online"
+      device: *nodeb
+
+    # ---------------------------- Zigbee ----------------------------
+    - name: "RGB χρώμα (Zigbee)"
+      unique_id: nodeb_zigbee_rgb
+      state_topic: "home/zigbee/rgb"
+      value_template: "rgb({{ value_json.r }}, {{ value_json.g }}, {{ value_json.b }})"
+      icon: mdi:palette
+      availability_topic: "home/nodeB/online"
+      device: *nodeb
+
+  binary_sensor:
+    # ----------------------------- LoRa -----------------------------
+    - name: "LED (LoRa)"
+      unique_id: nodeb_lora_led
+      state_topic: "home/lora/led"
+      value_template: "{{ value_json.led }}"
+      payload_on: "ON"
+      payload_off: "OFF"
+      device_class: light
+      availability_topic: "home/nodeB/online"
+      device: *nodeb
+
+    # ---------------------------- Zigbee ----------------------------
+    - name: "Φλόγα (Zigbee)"
+      unique_id: nodeb_zigbee_flame
+      state_topic: "home/zigbee/flame"
+      value_template: "{{ value_json.state }}"
+      payload_on: "FIRE"
+      payload_off: "OK"
+      device_class: safety          # on = "Unsafe", off = "Safe"
+      icon: mdi:fire
+      availability_topic: "home/nodeB/online"
+      device: *nodeb
+
+    - name: "LED (Zigbee)"
+      unique_id: nodeb_zigbee_led
+      state_topic: "home/zigbee/led"
+      value_template: "{{ value_json.led }}"
+      payload_on: "ON"
+      payload_off: "OFF"
+      device_class: light
+      availability_topic: "home/nodeB/online"
+      device: *nodeb
+
+    # --------------------------- Κατάσταση ---------------------------
+    - name: "Node B online"
+      unique_id: nodeb_online
+      state_topic: "home/nodeB/online"
+      payload_on: "online"
+      payload_off: "offline"
+      device_class: connectivity
+      entity_category: diagnostic
+      device: *nodeb

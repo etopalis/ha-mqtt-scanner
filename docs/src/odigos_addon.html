@@ -1,0 +1,365 @@
+<!doctype html><html lang="el"><head><meta charset="utf-8"><title>Οδηγός εφαρμογής MQTT Scanner</title><style>
+@page{size:A4;margin:15mm 14mm}
+body{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;font-size:9.8pt;line-height:1.45;color:#1f2933;margin:0}
+h1{font-size:21pt;margin:0 0 4pt}
+h2{font-size:13.5pt;margin:15pt 0 6pt;padding-bottom:3pt;border-bottom:2px solid #2f6fb5;break-after:avoid}
+h3{font-size:11pt;margin:10pt 0 4pt;break-after:avoid}
+p{margin:4pt 0}
+.sub{color:#52606d;font-size:11pt;margin-bottom:10pt}
+table{border-collapse:collapse;width:100%;margin:5pt 0;font-size:8.9pt}
+th,td{border:1px solid #cbd2d9;padding:3.5pt 6pt;text-align:left;vertical-align:top}
+th{background:#eef2f7}
+code{font-family:Menlo,monospace;font-size:8.4pt;background:#eef2f7;padding:0 3px;border-radius:3px}
+pre{font-family:Menlo,monospace;font-size:8.1pt;background:#1f2933;color:#e4e7eb;padding:7pt 9pt;border-radius:5px;margin:4pt 0;white-space:pre-wrap;word-break:break-word}
+pre .c{color:#9aa5b1}
+.note{background:#fff4d6;border-left:4px solid #e0a100;padding:6pt 9pt;margin:7pt 0;border-radius:3px}
+.ok{background:#e3f6ea;border-left:4px solid #2e9e5b;padding:6pt 9pt;margin:7pt 0;border-radius:3px}
+.os{display:grid;grid-template-columns:1fr 1fr;gap:8pt;margin:4pt 0}
+.os>div{border:1px solid #cbd2d9;border-radius:5px;padding:5pt 7pt}
+.os h4{margin:0 0 3pt;font-size:9.5pt}
+.mac h4{color:#1d6fb8}.win h4{color:#7a3fb0}
+.os pre{margin:3pt 0}
+ul,ol{margin:3pt 0 3pt 16pt;padding:0} li{margin:1.5pt 0}
+table,pre,.note,.ok,.os,svg,figure{break-inside:avoid}
+h2+p,h2+ul,h2+ol,h2+table,h3+p,h3+ol,h3+ul,h3+pre,h3+div{break-before:avoid}
+figure{margin:6pt 0;text-align:center}
+figcaption{font-size:8.5pt;color:#52606d;margin-top:2pt}
+.toc td{border:none;padding:1.5pt 6pt}
+.pb{break-before:page}
+svg text{font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+</style></head><body>
+
+<h1>Εφαρμογή «MQTT Scanner» για το Home Assistant</h1>
+<p class="sub">Πώς δουλεύει, πώς ανεβαίνει στο GitHub και πώς εγκαθίσταται. Όλα τα βήματα με εντολές για Mac και Windows.</p>
+
+<div class="note"><b>Ορολογία:</b> από το 2026 το Home Assistant ονομάζει τα «add-ons» <b>«apps»</b> (εφαρμογές). Είναι το ίδιο πράγμα. Στα μενού θα δεις <b>Settings → Apps</b>. Σε παλιότερες εκδόσεις το ίδιο μενού λέγεται <b>Settings → Add-ons</b>. Ο οδηγός ελέγχθηκε με Home Assistant 2026.11.</div>
+
+<table class="toc">
+<tr><td><b>1.</b> Τι θα φτιάξουμε και τι χρειάζεται</td><td><b>6.</b> Εγκατάσταση στο Home Assistant</td></tr>
+<tr><td><b>2.</b> Αρχιτεκτονική: πώς δουλεύει</td><td><b>7.</b> Έλεγχος ότι δουλεύει</td></tr>
+<tr><td><b>3.</b> Τα αρχεία της εφαρμογής, ένα-ένα</td><td><b>8.</b> Αλλαγές και νέες εκδόσεις</td></tr>
+<tr><td><b>4.</b> Προετοιμασία του υπολογιστή (Mac / Windows)</td><td><b>9.</b> Εναλλακτική χωρίς GitHub</td></tr>
+<tr><td><b>5.</b> Ανέβασμα στο GitHub</td><td><b>10.</b> Προβλήματα και λύσεις · <b>11.</b> Σκονάκι εντολών</td></tr>
+</table>
+
+<h2>1. Τι θα φτιάξουμε και τι χρειάζεται</h2>
+<p>Μια εφαρμογή που τρέχει μέσα στο Home Assistant και κάνει τρία πράγματα:</p>
+<ol>
+<li><b>Ακούει το MQTT</b> (όλα τα topics κάτω από <code>home/</code>).</li>
+<li><b>Ξεχωρίζει την πηγή</b> κάθε μηνύματος: LoRa ή Zigbee, από το πεδίο <code>"source"</code> που βάζει το Node B.</li>
+<li><b>Δημιουργεί μόνη της οντότητες</b> στο Home Assistant (MQTT Discovery) και δείχνει έναν ζωντανό πίνακα σε δική της σελίδα.</li>
+</ol>
+<table><tr><th>Τι χρειάζεται</th><th>Γιατί</th></tr>
+<tr><td>Home Assistant <b>OS</b> ή <b>Supervised</b></td><td>Μόνο αυτές οι εγκαταστάσεις έχουν Supervisor, που τρέχει εφαρμογές. Σε «Container» ή «Core» δεν υπάρχει μενού Apps</td></tr>
+<tr><td>Η εφαρμογή <b>Mosquitto broker</b>, ξεκινημένη</td><td>Είναι ο MQTT broker. Η δική μας εφαρμογή δεν ξεκινάει χωρίς αυτόν</td></tr>
+<tr><td>Η ενσωμάτωση <b>MQTT</b> στο HA</td><td>Για να μετατρέπει το HA τα μηνύματα discovery σε οντότητες</td></tr>
+<tr><td>Λογαριασμός <b>GitHub</b> (δωρεάν)</td><td>Το HA κατεβάζει την εφαρμογή από ένα δημόσιο repo</td></tr>
+<tr><td>Ο φάκελος <code>ha_addon_mqtt_scanner</code></td><td>Έχει όλα τα αρχεία έτοιμα</td></tr></table>
+
+<h2>2. Αρχιτεκτονική: πώς δουλεύει</h2>
+<h3>2.1 Όλο το σύστημα</h3>
+<figure>
+<svg viewBox="0 0 720 150" width="100%">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#52606d"/></marker></defs>
+<rect x="5" y="40" width="110" height="70" rx="6" fill="#e6f1fb" stroke="#2f6fb5"/><text x="60" y="66" text-anchor="middle" font-size="12" font-weight="600">Node A</text><text x="60" y="82" text-anchor="middle" font-size="9.5">αισθητήρες, κουμπιά</text><text x="60" y="96" text-anchor="middle" font-size="9.5">ESP32-C6</text>
+<rect x="195" y="40" width="110" height="70" rx="6" fill="#e6f1fb" stroke="#2f6fb5"/><text x="250" y="66" text-anchor="middle" font-size="12" font-weight="600">Node B</text><text x="250" y="82" text-anchor="middle" font-size="9.5">gateway</text><text x="250" y="96" text-anchor="middle" font-size="9.5">ESP32-C6</text>
+<line x1="115" y1="58" x2="193" y2="58" stroke="#1d9e75" stroke-width="2" marker-end="url(#a)"/><text x="154" y="52" text-anchor="middle" font-size="9" fill="#12704f">LoRa 433 MHz</text>
+<line x1="115" y1="92" x2="193" y2="92" stroke="#d85a30" stroke-width="2" marker-end="url(#a)"/><text x="154" y="106" text-anchor="middle" font-size="9" fill="#a8421f">Zigbee 2.4 GHz</text>
+<rect x="385" y="40" width="110" height="70" rx="6" fill="#eeedfe" stroke="#6a5acd"/><text x="440" y="66" text-anchor="middle" font-size="12" font-weight="600">Mosquitto</text><text x="440" y="82" text-anchor="middle" font-size="9.5">MQTT broker</text><text x="440" y="96" text-anchor="middle" font-size="9.5">(εφαρμογή του HA)</text>
+<line x1="305" y1="75" x2="383" y2="75" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/><text x="344" y="69" text-anchor="middle" font-size="9">WiFi · MQTT</text>
+<rect x="575" y="8" width="140" height="56" rx="6" fill="#fff4d6" stroke="#e0a100"/><text x="645" y="31" text-anchor="middle" font-size="12" font-weight="600">MQTT Scanner</text><text x="645" y="47" text-anchor="middle" font-size="9.5">η εφαρμογή μας</text>
+<rect x="575" y="88" width="140" height="56" rx="6" fill="#e3f6ea" stroke="#2e9e5b"/><text x="645" y="111" text-anchor="middle" font-size="12" font-weight="600">Home Assistant</text><text x="645" y="127" text-anchor="middle" font-size="9.5">οντότητες, dashboard</text>
+<line x1="495" y1="60" x2="573" y2="40" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/><text x="530" y="38" text-anchor="middle" font-size="8.5">home/#</text>
+<line x1="573" y1="54" x2="497" y2="74" stroke="#e0a100" stroke-width="2" marker-end="url(#a)"/><text x="540" y="76" text-anchor="middle" font-size="8.5" fill="#8a6300">discovery</text>
+<line x1="495" y1="92" x2="573" y2="112" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/><text x="528" y="118" text-anchor="middle" font-size="8.5">τιμές</text>
+</svg>
+<figcaption>Το Node A μετράει, το Node B τα περνάει στο MQTT, και η εφαρμογή λέει στο Home Assistant ποιες οντότητες να φτιάξει.</figcaption></figure>
+
+<h3>2.2 Μέσα στο Home Assistant</h3>
+<p>Το Home Assistant OS τρέχει κάθε κομμάτι σε δικό του <b>container</b> (ένα μικρό, απομονωμένο Linux). Το <b>Supervisor</b> είναι ο «διαχειριστής» που τα χτίζει, τα ξεκινάει και τα συνδέει.</p>
+<figure>
+<svg viewBox="0 0 720 244" width="100%">
+<rect x="5" y="5" width="710" height="234" rx="8" fill="#f7f9fb" stroke="#9aa5b1" stroke-dasharray="5 4"/><text x="18" y="22" font-size="10.5" fill="#52606d">Home Assistant OS (π.χ. Raspberry Pi)</text>
+<rect x="20" y="34" width="680" height="42" rx="6" fill="#eef2f7" stroke="#52606d"/><text x="360" y="52" text-anchor="middle" font-size="12" font-weight="600">Supervisor</text><text x="360" y="67" text-anchor="middle" font-size="9.5">διαβάζει το repo · χτίζει το image από το Dockerfile · ξεκινάει τα containers · δίνει τα στοιχεία MQTT</text>
+<rect x="20" y="110" width="150" height="100" rx="6" fill="#e3f6ea" stroke="#2e9e5b"/><text x="95" y="130" text-anchor="middle" font-size="11.5" font-weight="600">Home Assistant Core</text><text x="95" y="148" text-anchor="middle" font-size="9.5">ενσωμάτωση MQTT</text><text x="95" y="163" text-anchor="middle" font-size="9.5">οντότητες, dashboards</text><text x="95" y="194" text-anchor="middle" font-size="9" fill="#52606d">Ingress: δείχνει το Web UI</text>
+<rect x="250" y="110" width="150" height="100" rx="6" fill="#eeedfe" stroke="#6a5acd"/><text x="325" y="130" text-anchor="middle" font-size="11.5" font-weight="600">Mosquitto broker</text><text x="325" y="148" text-anchor="middle" font-size="9.5">host: core-mosquitto</text><text x="325" y="163" text-anchor="middle" font-size="9.5">θύρα 1883</text>
+<rect x="480" y="110" width="220" height="100" rx="6" fill="#fff4d6" stroke="#e0a100"/><text x="590" y="128" text-anchor="middle" font-size="11.5" font-weight="600">MQTT Scanner (container)</text>
+<rect x="492" y="136" width="94" height="30" rx="4" fill="#fff" stroke="#e0a100"/><text x="539" y="155" text-anchor="middle" font-size="9.5">run.sh + bashio</text>
+<rect x="594" y="136" width="94" height="30" rx="4" fill="#fff" stroke="#e0a100"/><text x="641" y="155" text-anchor="middle" font-size="9.5">scanner.py</text>
+<text x="590" y="184" text-anchor="middle" font-size="9">Alpine Linux + Python + paho-mqtt</text><text x="590" y="198" text-anchor="middle" font-size="9">Web UI στη θύρα 8099</text>
+<defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#52606d"/></marker></defs>
+<line x1="539" y1="76" x2="539" y2="134" stroke="#52606d" stroke-width="1.6" marker-end="url(#b)"/><text x="546" y="100" font-size="8.5">① host, χρήστης, κωδικός MQTT</text>
+<line x1="402" y1="140" x2="478" y2="140" stroke="#52606d" stroke-width="1.6" marker-end="url(#b)"/><text x="440" y="134" text-anchor="middle" font-size="8.5">② home/#</text>
+<line x1="478" y1="162" x2="402" y2="162" stroke="#e0a100" stroke-width="1.6" marker-end="url(#b)"/><text x="440" y="176" text-anchor="middle" font-size="8.5" fill="#8a6300">③ discovery</text>
+<line x1="248" y1="150" x2="172" y2="150" stroke="#52606d" stroke-width="1.6" marker-end="url(#b)"/><text x="210" y="144" text-anchor="middle" font-size="8.5">④ config + τιμές</text>
+<path d="M95,212 L95,219 L590,219 L590,212" fill="none" stroke="#9aa5b1" stroke-width="1.4" stroke-dasharray="4 3"/><text x="342" y="232" text-anchor="middle" font-size="8.5" fill="#52606d">⑤ Ingress: το HA δείχνει τη σελίδα της εφαρμογής μέσα στο δικό του UI</text>
+</svg>
+<figcaption>Κανένας κωδικός δεν γράφεται στα αρχεία: τα στοιχεία του broker τα δίνει το Supervisor.</figcaption></figure>
+
+<h3>2.3 Τι γίνεται, με τη σειρά</h3>
+<table><tr><th style="width:23%">Στιγμή</th><th>Τι συμβαίνει</th></tr>
+<tr><td>Προσθέτεις το repo</td><td>Το Supervisor κάνει <code>git clone</code> το repo, διαβάζει το <code>repository.yaml</code> και ψάχνει φακέλους με <code>config.yaml</code>. Βρίσκει το <code>mqtt_scanner/</code> και το δείχνει στο κατάστημα</td></tr>
+<tr><td>Πατάς <b>Install</b></td><td>Το Supervisor χτίζει το image πάνω στη συσκευή, ακολουθώντας το <code>Dockerfile</code>: κατεβάζει Alpine Linux, βάζει Python και paho-mqtt, αντιγράφει τα αρχεία μας</td></tr>
+<tr><td>Πατάς <b>Start</b></td><td>Ξεκινάει το container. Τρέχει το <code>run.sh</code>, που ζητάει από το Supervisor τα στοιχεία του MQTT (βήμα ①) και τις ρυθμίσεις του χρήστη, και μετά ξεκινάει το <code>scanner.py</code></td></tr>
+<tr><td>Έρχεται μήνυμα</td><td>Το <code>scanner.py</code> το λαμβάνει (②), βρίσκει αν είναι LoRa ή Zigbee, και το βάζει στον πίνακα του Web UI</td></tr>
+<tr><td>Νέο πεδίο που δεν έχει ξαναδεί</td><td>Στέλνει ένα μήνυμα <b>discovery</b> (③) στο <code>homeassistant/sensor/&lt;id&gt;/config</code>. Το HA το διαβάζει (④) και δημιουργεί την οντότητα, που από εκεί και πέρα παίρνει τιμές κατευθείαν από τον broker</td></tr>
+<tr><td>Ανοίγεις <b>Open Web UI</b></td><td>Το HA δείχνει τη σελίδα της εφαρμογής (θύρα 8099) μέσα στο δικό του παράθυρο (⑤), χωρίς να ανοίξει θύρα προς τα έξω</td></tr></table>
+
+<h3>2.4 Το MQTT Discovery με ένα παράδειγμα</h3>
+<p>Το Node B στέλνει στο <code>home/lora/water</code>:</p>
+<pre>{"source":"LoRa","sensor":"water","raw":59,"pct":1,"rssi":-57,"snr":13.0}</pre>
+<p>Η εφαρμογή βλέπει τα πεδία <code>raw</code>, <code>pct</code>, <code>rssi</code>, <code>snr</code> (τα <code>source</code> και <code>sensor</code> τα κρατάει ως «ετικέτες») και για το καθένα στέλνει μία φορά ένα μήνυμα σαν αυτό, με <b>retain</b>, ώστε να μένει και μετά από restart:</p>
+<pre><span class="c">Topic:</span> homeassistant/sensor/mqtt_scanner_home_lora_water_pct/config
+{
+  "name": "water pct",
+  "unique_id": "mqtt_scanner_home_lora_water_pct",
+  "state_topic": "home/lora/water",
+  "value_template": "{{ value_json['pct'] }}",
+  "state_class": "measurement",
+  "device": { "identifiers": ["mqtt_scanner_lora"], "name": "MQTT Scanner · LoRa" }
+}</pre>
+<p>Το Home Assistant φτιάχνει την οντότητα και την ομαδοποιεί στη συσκευή <b>MQTT Scanner · LoRa</b>. Όσα έχουν <code>"source":"Zigbee"</code> πάνε στη συσκευή <b>MQTT Scanner · Zigbee</b>.</p>
+
+<h2>3. Τα αρχεία της εφαρμογής, ένα-ένα</h2>
+<pre>ha_addon_mqtt_scanner/        <span class="c">← ο φάκελος που γίνεται repo στο GitHub</span>
+├── repository.yaml           <span class="c">← κάνει το repo «αποθετήριο εφαρμογών»</span>
+├── .gitattributes            <span class="c">← κρατάει σωστές αλλαγές γραμμής και από Windows</span>
+├── mqtt_scanner/             <span class="c">← Η ΕΦΑΡΜΟΓΗ</span>
+│   ├── config.yaml           <span class="c">← ταυτότητα, δικαιώματα, ρυθμίσεις</span>
+│   ├── Dockerfile            <span class="c">← πώς χτίζεται το container</span>
+│   ├── run.sh                <span class="c">← εκκίνηση: παίρνει στοιχεία MQTT, τρέχει το πρόγραμμα</span>
+│   ├── app/scanner.py        <span class="c">← το πρόγραμμα</span>
+│   └── DOCS.md               <span class="c">← καρτέλα Documentation</span>
+├── firmware/  home_assistant/  docs/   <span class="c">← το HA τα αγνοεί</span></pre>
+<p>Μια εφαρμογή χρειάζεται τουλάχιστον <code>config.yaml</code> και <code>Dockerfile</code>. Τα υπόλοιπα είναι ο δικός μας κώδικας.</p>
+
+<h3>repository.yaml</h3>
+<pre>name: "Thesis apps"
+url: "https://github.com/&lt;username&gt;/ha-mqtt-scanner"   <span class="c"># το δικό σου username</span>
+maintainer: "Thesis"</pre>
+<p>Χωρίς αυτό το αρχείο στη ρίζα, το Supervisor δεν φορτώνει καθόλου το repo. Το <code>name</code> είναι ο τίτλος της ενότητας στο κατάστημα.</p>
+
+<h3>mqtt_scanner/config.yaml</h3>
+<table><tr><th style="width:27%">Κλειδί</th><th style="width:25%">Τιμή</th><th>Τι σημαίνει</th></tr>
+<tr><td><code>name</code>, <code>description</code></td><td>MQTT Scanner</td><td>Τι φαίνεται στο κατάστημα</td></tr>
+<tr><td><code>version</code></td><td><code>"1.0.0"</code></td><td>Όταν το αλλάξεις, το HA δείχνει <b>Update</b></td></tr>
+<tr><td><code>slug</code></td><td><code>mqtt_scanner</code></td><td>Μοναδικό id της εφαρμογής</td></tr>
+<tr><td><code>arch</code></td><td><code>aarch64, amd64</code></td><td>Raspberry Pi 4/5 και HA Green/Yellow (aarch64), PC ή VM (amd64). Οι 32-bit είναι υπό κατάργηση</td></tr>
+<tr><td><code>init</code></td><td><code>false</code></td><td>Υποχρεωτικό με τις βασικές εικόνες της Home Assistant</td></tr>
+<tr><td><code>ingress</code>, <code>ingress_port</code></td><td><code>true</code>, <code>8099</code></td><td>Το Web UI εμφανίζεται μέσα στο HA</td></tr>
+<tr><td><code>panel_icon</code>, <code>panel_title</code></td><td><code>mdi:radar</code></td><td>Εικονίδιο και τίτλος στο πλαϊνό μενού</td></tr>
+<tr><td><code>services</code></td><td><code>mqtt:need</code></td><td>Η εφαρμογή χρειάζεται MQTT broker, και το Supervisor της δίνει τα στοιχεία του</td></tr>
+<tr><td><code>options</code>, <code>schema</code></td><td><code>topic</code>, <code>auto_discovery</code>, <code>discovery_prefix</code></td><td>Οι ρυθμίσεις της καρτέλας Configuration και ο τύπος τους</td></tr></table>
+
+<h3>mqtt_scanner/Dockerfile</h3>
+<pre>FROM ghcr.io/home-assistant/base:3.24      <span class="c"># Alpine Linux με S6 overlay και bashio</span>
+RUN apk add --no-cache python3 py3-pip \
+ &amp;&amp; pip3 install --no-cache-dir --break-system-packages paho-mqtt==2.1.0
+COPY run.sh /run.sh
+COPY app /app
+RUN chmod a+x /run.sh
+CMD [ "/run.sh" ]</pre>
+<div class="note">Παλιότερα παραδείγματα έχουν <code>ARG BUILD_FROM</code> / <code>FROM $BUILD_FROM</code> και ξεχωριστό αρχείο <code>build.yaml</code>. Από το Supervisor 2026.04 αυτό καταργείται, γι' αυτό η βασική εικόνα γράφεται κατευθείαν στο <code>FROM</code>.</div>
+
+<h3>mqtt_scanner/run.sh</h3>
+<pre>#!/command/with-contenv bashio
+export MQTT_HOST="$(bashio::services mqtt 'host')"      <span class="c"># από το Supervisor</span>
+export MQTT_PORT="$(bashio::services mqtt 'port')"
+export MQTT_USER="$(bashio::services mqtt 'username')"
+export MQTT_PASS="$(bashio::services mqtt 'password')"
+export SCAN_TOPIC="$(bashio::config 'topic')"           <span class="c"># από την καρτέλα Configuration</span>
+exec python3 -u /app/scanner.py</pre>
+<p>Το <b>bashio</b> είναι βιβλιοθήκη της Home Assistant για shell scripts. Με αυτό δεν χρειάζεται να γράψουμε κωδικούς πουθενά.</p>
+
+<h3>mqtt_scanner/app/scanner.py</h3>
+<table><tr><th style="width:27%">Συνάρτηση</th><th>Δουλειά</th></tr>
+<tr><td><code>on_connect</code></td><td>Κάνει subscribe στα topics της ρύθμισης (π.χ. <code>home/#</code>, ή πολλά χωρισμένα με κόμμα)</td></tr>
+<tr><td><code>on_message</code></td><td>Τρέχει για κάθε μήνυμα: το αποκωδικοποιεί, βρίσκει την πηγή, ενημερώνει τον πίνακα</td></tr>
+<tr><td><code>detect_source</code></td><td>Πρώτα κοιτάει το πεδίο <code>"source"</code> του JSON, αλλιώς το όνομα του topic</td></tr>
+<tr><td><code>announce</code></td><td>Στέλνει το μήνυμα discovery, μία φορά για κάθε νέο πεδίο</td></tr>
+<tr><td><code>WebHandler</code></td><td>Μικρός web server στη θύρα 8099: η σελίδα και το <code>api/topics</code> που τη γεμίζει κάθε 2 s</td></tr></table>
+
+<h2 class="pb">4. Προετοιμασία του υπολογιστή</h2>
+<p>Χρειάζονται δύο εργαλεία: το <b>git</b> (διαχείριση εκδόσεων) και το <b>gh</b> (το εργαλείο του GitHub για τη γραμμή εντολών, που κάνει τη σύνδεση εύκολη).</p>
+
+<h3>4.1 Άνοιξε τερματικό</h3>
+<div class="os"><div class="mac"><h4>Mac</h4><p>Πάτα <b>Cmd + Space</b>, γράψε <code>Terminal</code>, Enter.</p></div>
+<div class="win"><h4>Windows</h4><p>Πάτα το πλήκτρο <b>Windows</b>, γράψε <code>PowerShell</code>, Enter. (Όχι «Command Prompt».)</p></div></div>
+
+<h3>4.2 Εγκατάσταση git και gh</h3>
+<div class="os"><div class="mac"><h4>Mac</h4>
+<pre><span class="c"># git: αν λείπει, ανοίγει παράθυρο εγκατάστασης</span>
+git --version
+<span class="c"># gh (θέλει το Homebrew, δες από κάτω)</span>
+brew install gh</pre></div>
+<div class="win"><h4>Windows</h4>
+<pre><span class="c"># git και gh με το winget (Windows 10/11)</span>
+winget install --id Git.Git -e
+winget install --id GitHub.cli -e</pre>
+<p><b>Κλείσε και ξανάνοιξε το PowerShell</b> για να βρει τις νέες εντολές.</p></div></div>
+<p><b>Mac, αν η εντολή <code>brew</code> δεν υπάρχει:</b> εγκατάστησε πρώτα το Homebrew με αυτή τη <b>μία γραμμή</b>, και μετά ξανατρέξε το <code>brew install gh</code>.</p>
+<pre style="font-size:7.4pt;white-space:pre">/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</pre>
+<p>Έλεγχος, ίδιος και στα δύο:</p>
+<pre>git --version
+gh --version</pre>
+
+<h3>4.3 Όνομα και email για τα commits</h3>
+<p>Μία φορά ανά υπολογιστή. Φαίνονται δημόσια στο ιστορικό του repo.</p>
+<pre>git config --global user.name "Το Όνομά Σου"
+git config --global user.email "to-email-sou@example.com"</pre>
+
+<h3>4.4 Σύνδεση με το GitHub</h3>
+<p>Αν δεν έχεις λογαριασμό, φτιάξε έναν στο <code>github.com</code>. Μετά, ίδια εντολή και στα δύο:</p>
+<pre>gh auth login</pre>
+<p>Απάντησε με τη σειρά: <b>GitHub.com</b> → <b>HTTPS</b> → <b>Yes</b> (Authenticate Git) → <b>Login with a web browser</b>. Αντίγραψε τον κωδικό που δείχνει, πάτα Enter, επικόλλησέ τον στη σελίδα που ανοίγει και πάτα <b>Authorize</b>.</p>
+<pre>gh auth status          <span class="c"># πρέπει να γράφει: Logged in to github.com</span>
+gh api user -q .login   <span class="c"># τυπώνει το username σου (θα το χρειαστείς)</span></pre>
+
+<h2>5. Ανέβασμα στο GitHub</h2>
+<h3>5.1 Πήγαινε στον φάκελο</h3>
+<div class="os"><div class="mac"><h4>Mac</h4>
+<pre>cd ~/thesis-lora-zigbee
+cd ha_addon_mqtt_scanner
+ls -a</pre></div>
+<div class="win"><h4>Windows</h4>
+<p>Αντίγραψε πρώτα τον φάκελο στον υπολογιστή (π.χ. από USB), μέσα στον φάκελο χρήστη.</p>
+<pre>cd $HOME\thesis-lora-zigbee
+cd ha_addon_mqtt_scanner
+dir -Force</pre></div></div>
+<p>Πρέπει να βλέπεις τα <code>repository.yaml</code>, <code>mqtt_scanner</code>, <code>firmware</code>, <code>docs</code>, <code>README.md</code>.</p>
+
+<h3>5.2 Βάλε το username σου στο repository.yaml</h3>
+<div class="os"><div class="mac"><h4>Mac</h4><pre>open -e repository.yaml</pre></div>
+<div class="win"><h4>Windows</h4><pre>notepad repository.yaml</pre></div></div>
+<p>Άλλαξε το <code>&lt;username&gt;</code> στη γραμμή <code>url:</code> με το username σου (χωρίς τα <code>&lt; &gt;</code>) και αποθήκευσε. Παράδειγμα: <code>url: "https://github.com/maria-p/ha-mqtt-scanner"</code>.</p>
+
+<h3>5.3 Έλεγχος: κανένας κωδικός μέσα στο repo</h3>
+<div class="note">Το repo θα είναι <b>δημόσιο</b>. Στο <code>firmware/node_b_gateway/node_b_gateway.ino</code> πρέπει να υπάρχουν μόνο τα <code>YOUR_WIFI</code>, <code>YOUR_PASS</code>, <code>YOUR_MQTT_PASSWORD</code>. Οι πραγματικοί κωδικοί μένουν μόνο στο αντίγραφο που ανεβάζεις στην πλακέτα.</div>
+<div class="os"><div class="mac"><h4>Mac</h4>
+<pre>grep -rn "WIFI_PASS =\|MQTT_PASS =" firmware
+<span class="c"># ψάξε και τον δικό σου κωδικό WiFi:</span>
+grep -rn "Ο_ΚΩΔΙΚΟΣ_ΣΟΥ" . ; echo τέλος</pre></div>
+<div class="win"><h4>Windows</h4>
+<pre>Select-String -Path firmware\*\*.ino -Pattern "WIFI_PASS =","MQTT_PASS ="
+<span class="c"># ψάξε και τον δικό σου κωδικό WiFi:</span>
+Get-ChildItem -Recurse -File | Select-String "Ο_ΚΩΔΙΚΟΣ_ΣΟΥ"</pre></div></div>
+<p>Η πρώτη εντολή πρέπει να δείχνει μόνο τιμές <code>YOUR_...</code>. Η δεύτερη δεν πρέπει να βρει τίποτα.</p>
+
+<h3>5.4 Φτιάξε το τοπικό repo και το πρώτο commit</h3>
+<p>Ίδιες εντολές και στα δύο:</p>
+<pre>git init -b main                 <span class="c"># φτιάχνει το repo, με κύριο κλάδο "main"</span>
+git add .                        <span class="c"># ετοιμάζει όλα τα αρχεία</span>
+git status                       <span class="c"># δες τη λίστα: τι θα ανέβει</span>
+git commit -m "MQTT Scanner: εφαρμογή Home Assistant, firmware και οδηγοί"</pre>
+<p>Στο <code>git status</code> πρέπει να βλέπεις τα <code>mqtt_scanner/config.yaml</code>, <code>mqtt_scanner/Dockerfile</code>, <code>mqtt_scanner/run.sh</code>, <code>mqtt_scanner/app/scanner.py</code> και <code>repository.yaml</code>.</p>
+
+<h3>5.5 Δημιούργησε το repo στο GitHub και ανέβασέ το</h3>
+<p><b>Τρόπος Α, με μία εντολή</b> (ίδια και στα δύο):</p>
+<pre>gh repo create ha-mqtt-scanner --public --source=. --remote=origin --push</pre>
+<p><b>Τρόπος Β, από τη σελίδα:</b> στο <code>github.com</code> πάτα <b>+ → New repository</b>, όνομα <code>ha-mqtt-scanner</code>, <b>Public</b>, χωρίς README, <b>Create repository</b>. Μετά:</p>
+<pre>git remote add origin https://github.com/&lt;username&gt;/ha-mqtt-scanner.git
+git push -u origin main</pre>
+
+<h3>5.6 Έλεγχος</h3>
+<pre>gh repo view --web      <span class="c"># ανοίγει το repo στον browser</span></pre>
+<p>Στη σελίδα πρέπει να φαίνεται το <code>repository.yaml</code> <b>στη ρίζα</b> και ο φάκελος <code>mqtt_scanner</code>. Αντίγραψε το URL του repo: <code>https://github.com/&lt;username&gt;/ha-mqtt-scanner</code>.</p>
+
+<h2 class="pb">6. Εγκατάσταση στο Home Assistant</h2>
+<p>Αυτά γίνονται στον browser, ίδια από Mac και Windows.</p>
+<h3>6.1 Πριν ξεκινήσεις</h3>
+<ol>
+<li><b>Settings → Apps</b>: το <b>Mosquitto broker</b> πρέπει να είναι εγκατεστημένο και <b>Running</b>. Αν λείπει: <b>Install app</b> → Mosquitto broker → <b>Install</b> → <b>Start</b>.</li>
+<li><b>Settings → Devices &amp; services</b>: πρέπει να υπάρχει η ενσωμάτωση <b>MQTT</b>. Αν λείπει, το HA την προτείνει στα «Discovered»: πάτα <b>Add</b> → <b>Submit</b>.</li>
+</ol>
+<h3>6.2 Πρόσθεσε το repo</h3>
+<ol>
+<li><b>Settings → Apps → Install app</b> (κάτω δεξιά).</li>
+<li>Μενού <b>⋮</b> πάνω δεξιά → <b>Repositories</b>.</li>
+<li>Επικόλλησε το URL του repo → <b>Add</b> → <b>Close</b>.</li>
+<li>Κάνε scroll: εμφανίζεται ενότητα <b>Thesis apps</b> με το <b>MQTT Scanner</b>. Αν δεν φαίνεται, <b>⋮ → Check for updates</b> και ανανέωσε τη σελίδα.</li>
+</ol>
+<h3>6.3 Εγκατάσταση και εκκίνηση</h3>
+<ol>
+<li>Πάτα <b>MQTT Scanner → Install</b>. Το χτίσιμο γίνεται πάνω στη συσκευή και παίρνει <b>2–5 λεπτά</b> σε Raspberry Pi.</li>
+<li>Ενεργοποίησε <b>Start on boot</b> και <b>Show in sidebar</b>.</li>
+<li>Πάτα <b>Start</b>.</li>
+<li>Καρτέλα <b>Log</b>: πρέπει να γράφει κάτι σαν:</li>
+</ol>
+<pre>[INFO] Ξεκινάει το MQTT Scanner...
+[INFO] Broker: core-mosquitto:1883  |  Topic: home/#  |  Discovery: true
+12:00:01 [web] Web UI στη θύρα 8099
+12:00:01 [mqtt] συνδέθηκα στο core-mosquitto:1883, subscribe σε 'home/#'
+12:00:03 [  LoRa] home/lora/water  {"source":"LoRa","sensor":"water","raw":59,"pct":1,...}
+12:00:03 [discovery] νέα οντότητα: 'MQTT Scanner · LoRa' -> water pct</pre>
+<h3>6.4 Ρυθμίσεις (προαιρετικά)</h3>
+<p>Καρτέλα <b>Configuration</b>:</p>
+<table><tr><th style="width:24%">Ρύθμιση</th><th>Τι κάνει</th><th style="width:22%">Προεπιλογή</th></tr>
+<tr><td><code>topic</code></td><td>Τι να ακούει. Το <code>#</code> σημαίνει «όλα από κάτω». Πολλά χωρισμένα με κόμμα</td><td><code>home/#</code></td></tr>
+<tr><td><code>auto_discovery</code></td><td>Αν θα φτιάχνει μόνη της οντότητες</td><td><code>true</code></td></tr>
+<tr><td><code>discovery_prefix</code></td><td>Το prefix που ακούει το HA</td><td><code>homeassistant</code></td></tr></table>
+<div class="note">Αν ο broker έχει και μηνύματα άλλων project κάτω από το <code>home/</code>, η εφαρμογή θα φτιάξει οντότητες και για εκείνα, σε συσκευή «MQTT Scanner · Άλλο». Για να δει μόνο τα δικά μας, βάλε <code>topic: "home/lora/#,home/zigbee/#,home/nodeB/#"</code>, πάτα <b>Save</b> και <b>Restart</b>.</div>
+
+<h2>7. Έλεγχος ότι δουλεύει</h2>
+<table><tr><th style="width:34%">Πού</th><th>Τι πρέπει να δεις</th></tr>
+<tr><td><b>Open Web UI</b> (ή το εικονίδιο ραντάρ στο πλάι)</td><td>Πίνακας με όλα τα topics, χωρισμένα σε LoRa και Zigbee, με το τελευταίο μήνυμα και μετρητή που ανεβαίνει</td></tr>
+<tr><td><b>Settings → Devices &amp; services → MQTT → devices</b></td><td>Συσκευές <b>MQTT Scanner · LoRa</b> και <b>MQTT Scanner · Zigbee</b>, με οντότητες όπως <code>water pct</code>, <code>water rssi</code>, <code>led led</code>, <code>flame state</code></td></tr>
+<tr><td>Καρτέλα <b>Log</b></td><td>Μία γραμμή για κάθε μήνυμα και μία <code>[discovery]</code> για κάθε νέα οντότητα</td></tr></table>
+<p>Δοκιμή χωρίς τις πλακέτες: <b>Settings → Devices &amp; services → MQTT → Configure → Publish a packet</b>, topic <code>home/lora/test</code>, payload <code>{"source":"LoRa","value":42}</code>. Σε λίγα δευτερόλεπτα εμφανίζεται νέα γραμμή στο Web UI και νέα οντότητα.</p>
+<div class="note">Αν έχεις ήδη φτιάξει οντότητες με το <code>home_assistant/ha_discovery.py</code>, θα υπάρχουν τώρα δύο σετ για τα ίδια topics: τα <code>thesis_...</code> και τα <code>mqtt_scanner_...</code>. Δεν συγκρούονται. Αν τα πρώτα τα χρησιμοποιεί κάποιο dashboard, άφησέ τα.</div>
+
+<h2>8. Αλλαγές και νέες εκδόσεις</h2>
+<p>Το HA δείχνει <b>Update</b> μόνο όταν αλλάξει το <code>version</code> στο <code>config.yaml</code>.</p>
+<ol>
+<li>Άλλαξε ό,τι θέλεις (π.χ. το <code>scanner.py</code>).</li>
+<li>Στο <code>mqtt_scanner/config.yaml</code> ανέβασε την έκδοση, π.χ. <code>version: "1.0.1"</code>.</li>
+<li>Ανέβασε τις αλλαγές (ίδιες εντολές και στα δύο):</li>
+</ol>
+<pre>git status                       <span class="c"># τι άλλαξε</span>
+git add .
+git commit -m "Scanner 1.0.1: περιγραφή της αλλαγής"
+git push</pre>
+<ol start="4"><li>Στο HA: <b>Settings → Apps → Install app → ⋮ → Check for updates</b>. Στη σελίδα της εφαρμογής εμφανίζεται <b>Update</b>.</li></ol>
+<p>Αν δουλεύεις από δεύτερο υπολογιστή, κατέβασε πρώτα το repo:</p>
+<pre>git clone https://github.com/&lt;username&gt;/ha-mqtt-scanner.git
+cd ha-mqtt-scanner
+git pull                         <span class="c"># κάθε φορά πριν αρχίσεις, για να πάρεις τις τελευταίες αλλαγές</span></pre>
+
+<h2>9. Εναλλακτική χωρίς GitHub (τοπική εφαρμογή)</h2>
+<p>Για γρήγορες δοκιμές μπορείς να αντιγράψεις τον φάκελο κατευθείαν στη συσκευή.</p>
+<ol>
+<li>Εγκατάστησε την εφαρμογή <b>Samba share</b> (ή <b>Terminal &amp; SSH</b>) και ξεκίνα την.</li>
+<li>Σύνδεση στον κοινόχρηστο φάκελο:</li>
+</ol>
+<div class="os"><div class="mac"><h4>Mac</h4><p>Finder → <b>Go → Connect to Server</b> → <code>smb://homeassistant.local</code></p></div>
+<div class="win"><h4>Windows</h4><p>Εξερεύνηση αρχείων → γραμμή διεύθυνσης → <code>\\homeassistant.local</code></p></div></div>
+<ol start="3">
+<li>Αντίγραψε <b>ολόκληρο</b> τον φάκελο <code>mqtt_scanner</code> μέσα στον φάκελο <code>local_apps</code> (σε παλιότερες εκδόσεις: <code>addons</code>).</li>
+<li><b>Settings → Apps → Install app → ⋮ → Check for updates</b>. Η εφαρμογή εμφανίζεται στην ενότητα <b>Local apps</b>.</li>
+<li>Μετά από κάθε αλλαγή στα αρχεία: στη σελίδα της εφαρμογής <b>⋮ → Rebuild</b>.</li>
+</ol>
+
+<h2>10. Προβλήματα και λύσεις</h2>
+<table><tr><th style="width:36%">Πρόβλημα</th><th>Λύση</th></tr>
+<tr><td>Το repo δεν προστίθεται ή δεν δείχνει καμία εφαρμογή</td><td>Το repo πρέπει να είναι <b>Public</b> και το <code>repository.yaml</code> να είναι στη ρίζα. Δες <b>Settings → System → Logs</b>, επιλογή <b>Supervisor</b></td></tr>
+<tr><td>Η εφαρμογή δεν εμφανίζεται στο κατάστημα</td><td>Λάθος στο <code>config.yaml</code> (π.χ. στοίχιση). <b>⋮ → Check for updates</b> και κοίτα τα logs του Supervisor</td></tr>
+<tr><td>Το Install αποτυγχάνει</td><td>Η συσκευή χρειάζεται internet για να κατεβάσει τη βασική εικόνα. Τα logs του Supervisor δείχνουν σε ποια γραμμή του Dockerfile σταμάτησε</td></tr>
+<tr><td>Log: <code>/run.sh: not found</code> ή <code>bad interpreter</code></td><td>Αλλαγές γραμμής Windows (CRLF) στο <code>run.sh</code>. Το <code>.gitattributes</code> του repo το προλαβαίνει. Αν έγινε ήδη: <code>git add --renormalize .</code>, commit, push</td></tr>
+<tr><td>Log: «Δεν βρέθηκε MQTT broker»</td><td>Εγκατάστησε και ξεκίνα το <b>Mosquitto broker</b>, μετά <b>Restart</b> στην εφαρμογή</td></tr>
+<tr><td>Το Web UI είναι άδειο</td><td>Δεν φτάνουν μηνύματα. Έλεγξε ότι το Node B γράφει <code>MQTT connected</code> και ότι το <code>topic</code> ταιριάζει</td></tr>
+<tr><td>Δεν δημιουργούνται οντότητες</td><td>Λείπει η ενσωμάτωση <b>MQTT</b> στο HA, ή το <code>auto_discovery</code> είναι <code>false</code></td></tr>
+<tr><td>Δεν εμφανίζεται <b>Update</b> μετά από push</td><td>Δεν άλλαξε το <code>version</code> στο <code>config.yaml</code>, ή δεν πάτησες <b>Check for updates</b></td></tr>
+<tr><td><code>git push</code> ζητάει κωδικό ή αποτυγχάνει</td><td>Τρέξε ξανά <code>gh auth login</code> και μετά <code>gh auth setup-git</code></td></tr>
+<tr><td>Windows: <code>winget</code> ή <code>git</code> «is not recognized»</td><td>Κλείσε και ξανάνοιξε το PowerShell. Αν λείπει το winget, εγκατάστησε το «App Installer» από το Microsoft Store</td></tr>
+<tr><td>Θέλω να σβήσω οντότητες που έφτιαξε η εφαρμογή</td><td>Στείλε κενό μήνυμα με retain στο αντίστοιχο <code>homeassistant/sensor/&lt;id&gt;/config</code>, ή σβήσε τη συσκευή από <b>Devices &amp; services → MQTT</b></td></tr></table>
+
+<h2>11. Σκονάκι εντολών</h2>
+<table><tr><th style="width:36%">Τι θέλω</th><th>Mac</th><th>Windows (PowerShell)</th></tr>
+<tr><td>Εγκατάσταση εργαλείων</td><td><code>brew install gh</code></td><td><code>winget install --id Git.Git -e</code><br><code>winget install --id GitHub.cli -e</code></td></tr>
+<tr><td>Σύνδεση στο GitHub</td><td colspan="2"><code>gh auth login</code></td></tr>
+<tr><td>Μετάβαση στον φάκελο</td><td><code>cd ~/thesis-lora-zigbee</code><br><code>cd ha_addon_mqtt_scanner</code></td><td><code>cd $HOME\thesis-lora-zigbee</code><br><code>cd ha_addon_mqtt_scanner</code></td></tr>
+<tr><td>Άνοιγμα αρχείου</td><td><code>open -e repository.yaml</code></td><td><code>notepad repository.yaml</code></td></tr>
+<tr><td>Πρώτο ανέβασμα</td><td colspan="2"><code>git init -b main</code> · <code>git add .</code> · <code>git commit -m "..."</code> · <code>gh repo create ha-mqtt-scanner --public --source=. --remote=origin --push</code></td></tr>
+<tr><td>Κάθε επόμενη αλλαγή</td><td colspan="2"><code>git add .</code> · <code>git commit -m "..."</code> · <code>git push</code></td></tr>
+<tr><td>Άνοιγμα του repo στον browser</td><td colspan="2"><code>gh repo view --web</code></td></tr></table>
+
+</body></html>

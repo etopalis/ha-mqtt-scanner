@@ -1,0 +1,405 @@
+<!doctype html><html lang="el"><head><meta charset="utf-8"><title>Οδηγός GitHub από Windows</title><style>
+@page{size:A4;margin:14mm 13mm}
+body{font-family:-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;font-size:9.8pt;line-height:1.45;color:#1f2933;margin:0}
+h1{font-size:22pt;margin:0 0 4pt}
+h2{font-size:14pt;margin:16pt 0 6pt;padding-bottom:3pt;border-bottom:2px solid #2f6fb5;break-after:avoid}
+h3{font-size:11pt;margin:10pt 0 4pt;break-after:avoid}
+p{margin:4pt 0}
+.sub{color:#52606d;font-size:11pt;margin-bottom:10pt}
+table{border-collapse:collapse;width:100%;margin:5pt 0;font-size:8.9pt}
+th,td{border:1px solid #cbd2d9;padding:3.5pt 6pt;text-align:left;vertical-align:top}
+th{background:#eef2f7}
+code{font-family:Consolas,Menlo,monospace;font-size:8.5pt;background:#eef2f7;padding:0 3px;border-radius:3px}
+pre{font-family:Consolas,Menlo,monospace;font-size:8.2pt;background:#1f2933;color:#e4e7eb;padding:7pt 9pt;border-radius:5px;margin:4pt 0;white-space:pre-wrap;word-break:break-word}
+pre .c{color:#9aa5b1}
+.note{background:#fff4d6;border-left:4px solid #e0a100;padding:6pt 9pt;margin:7pt 0;border-radius:3px}
+.ok{background:#e3f6ea;border-left:4px solid #2e9e5b;padding:6pt 9pt;margin:7pt 0;border-radius:3px}
+.warn{background:#fde8e8;border-left:4px solid #c0392b;padding:6pt 9pt;margin:7pt 0;border-radius:3px}
+ul,ol{margin:3pt 0 3pt 16pt;padding:0} li{margin:1.5pt 0}
+table,pre,.note,.ok,.warn,.term,.win,figure,svg{break-inside:avoid}
+h2+p,h2+ul,h2+ol,h2+table,h3+p,h3+ol,h3+ul,h3+pre,h3+div{break-before:avoid}
+.pb{break-before:page}
+figure{margin:6pt 0;text-align:center} figcaption{font-size:8.5pt;color:#52606d;margin-top:2pt}
+.toc td{border:none;padding:1.5pt 6pt}
+/* "παράθυρο" PowerShell */
+.term{border:1px solid #0b2a4a;border-radius:6px;margin:6pt 0;overflow:hidden;background:#012456}
+.term .bar{background:#e9eef3;color:#1f2933;font-size:8pt;padding:3pt 8pt;display:flex;justify-content:space-between;border-bottom:1px solid #b8c2cc}
+.term .bar b{font-weight:600}
+.term pre{background:#012456;color:#eaeaea;margin:0;border-radius:0;font-size:8.2pt;padding:7pt 9pt}
+.term .p{color:#f9f1a5}.term .o{color:#b8c7d6}.term .g{color:#7ee787}.term .y{color:#f2cc60}
+.cap{font-size:8.5pt;color:#52606d;margin:-2pt 0 6pt}
+/* σχηματικό παράθυρο ιστοσελίδας */
+.win{border:1px solid #9aa5b1;border-radius:6px;margin:6pt 0;overflow:hidden;background:#fff}
+.win .bar{background:#eef2f7;font-size:8pt;padding:3pt 8pt;border-bottom:1px solid #cbd2d9;color:#52606d}
+.win .body{padding:8pt 12pt;font-size:9pt}
+.fld{border:1px solid #9aa5b1;border-radius:4px;padding:2.5pt 6pt;display:inline-block;min-width:150pt;background:#fff;font-family:Consolas,Menlo,monospace;font-size:8.5pt}
+.btn{display:inline-block;background:#2e9e5b;color:#fff;border-radius:4px;padding:3pt 9pt;font-weight:600;font-size:8.8pt}
+.btn.gray{background:#eef2f7;color:#1f2933;border:1px solid #9aa5b1}
+.radio{display:inline-block;width:8pt;height:8pt;border:1.5px solid #52606d;border-radius:50%;vertical-align:-1pt;margin-right:3pt}
+.radio.on{background:radial-gradient(#2f6fb5 45%,#fff 50%)}
+.step{display:inline-block;background:#2f6fb5;color:#fff;border-radius:50%;width:14pt;height:14pt;line-height:14pt;text-align:center;font-size:8.5pt;font-weight:700;margin-right:4pt}
+svg text{font-family:-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif}
+</style></head><body>
+
+<h1>Από τα Windows στο GitHub: πλήρης οδηγός</h1>
+<p class="sub">Πώς παίρνεις τον φάκελο του έργου LoRa + Zigbee + Home Assistant και τον ανεβάζεις στο GitHub από υπολογιστή με Windows. Κάθε εντολή, με το τι πρέπει να δεις.</p>
+
+<div class="note"><b>Πώς να διαβάσεις τον οδηγό.</b> Τα μπλε πλαίσια δείχνουν το παράθυρο του PowerShell: με <span style="color:#8a6d00;font-weight:700">κίτρινο</span> είναι αυτό που γράφεις εσύ, και από κάτω αυτό που απαντά ο υπολογιστής. Οι απαντήσεις είναι ενδεικτικές: νούμερα εκδόσεων, ονόματα και κωδικοί θα διαφέρουν στον δικό σου υπολογιστή. Τα πλαίσια με τίτλο «σχηματικά» δείχνουν ποια πεδία συμπληρώνεις σε μια ιστοσελίδα, δεν είναι φωτογραφίες της.</div>
+
+<table class="toc">
+<tr><td><b>1.</b> Τι έχει ο φάκελος</td><td><b>8.</b> Έλεγχος πριν ανέβει: κανένας κωδικός</td></tr>
+<tr><td><b>2.</b> Η μεγάλη εικόνα</td><td><b>9.</b> Το τοπικό repo και το πρώτο commit</td></tr>
+<tr><td><b>3.</b> Τι χρειάζεσαι</td><td><b>10.</b> Δημιουργία του repo στο GitHub και ανέβασμα</td></tr>
+<tr><td><b>4.</b> Ο φάκελος στα Windows</td><td><b>11.</b> Έλεγχος ότι ανέβηκε σωστά</td></tr>
+<tr><td><b>5.</b> PowerShell, Git και GitHub CLI</td><td><b>12.</b> Κάθε επόμενη αλλαγή</td></tr>
+<tr><td><b>6.</b> Σύνδεση με το GitHub</td><td><b>13.</b> Σύνδεση με το Home Assistant</td></tr>
+<tr><td><b>7.</b> Το username σου στο repository.yaml</td><td><b>14.</b> Προβλήματα και λύσεις · <b>15.</b> Σκονάκι</td></tr>
+</table>
+
+<h2>1. Τι έχει ο φάκελος</h2>
+<p>Ο φάκελος <code>ha_addon_mqtt_scanner</code> έχει όλο το έργο. Αυτός ο φάκελος, όπως είναι, γίνεται το repo στο GitHub.</p>
+<pre>ha_addon_mqtt_scanner\
+├── README.md                 <span class="c">← η πρώτη σελίδα που δείχνει το GitHub</span>
+├── repository.yaml           <span class="c">← κάνει το repo «αποθετήριο εφαρμογών» για το Home Assistant</span>
+├── .gitattributes  .gitignore <span class="c">← ρυθμίσεις του git (κρυφά αρχεία)</span>
+│
+├── mqtt_scanner\             <span class="c">← Η ΕΦΑΡΜΟΓΗ του Home Assistant (add-on)</span>
+│   ├── config.yaml  Dockerfile  run.sh  DOCS.md
+│   └── app\scanner.py
+│
+├── firmware\                 <span class="c">← κώδικας Arduino για τα δύο ESP32-C6</span>
+│   ├── node_a_sensors\node_a_sensors.ino      <span class="c">← Node A: αισθητήρες, κουμπιά</span>
+│   └── node_b_gateway\node_b_gateway.ino      <span class="c">← Node B: gateway προς MQTT</span>
+│       └── partitions.csv
+│
+├── hardware\
+│   ├── breadboard\           <span class="c">← εικόνες σύνδεσης σε breadboard (Node A, Node B)</span>
+│   └── pcb\                  <span class="c">← πλακέτα: αρχείο .brd, βιβλιοθήκη Fusion, σχηματικό, εικόνες</span>
+│
+├── home_assistant\           <span class="c">← εναλλακτικοί τρόποι χωρίς την εφαρμογή</span>
+│   └── ha_discovery.py  mqtt_nodeb.yaml
+│
+└── docs\                     <span class="c">← οι οδηγοί σε PDF (και αυτός εδώ)</span></pre>
+<table><tr><th style="width:30%">Θέλω να…</th><th>Πάω στο…</th></tr>
+<tr><td>ανεβάσω κώδικα στις πλακέτες</td><td><code>firmware\</code> και <code>docs\odigos_lora_zigbee_ha.pdf</code></td></tr>
+<tr><td>συνδέσω τα καλώδια</td><td><code>hardware\breadboard\</code></td></tr>
+<tr><td>φτιάξω την πλακέτα (PCB)</td><td><code>hardware\pcb\</code></td></tr>
+<tr><td>καταλάβω και να εγκαταστήσω την εφαρμογή</td><td><code>mqtt_scanner\</code> και <code>docs\odigos_addon_mac_windows.pdf</code></td></tr>
+<tr><td>ανεβάσω τα πάντα στο GitHub από Windows</td><td>αυτόν τον οδηγό</td></tr></table>
+
+<h2>2. Η μεγάλη εικόνα</h2>
+<figure>
+<svg viewBox="0 0 720 150" width="100%">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#52606d"/></marker></defs>
+<rect x="5" y="30" width="150" height="80" rx="7" fill="#eef2f7" stroke="#52606d"/><text x="80" y="55" text-anchor="middle" font-size="12" font-weight="700">Ο φάκελος</text><text x="80" y="72" text-anchor="middle" font-size="9.5">στον υπολογιστή σου</text><text x="80" y="92" text-anchor="middle" font-size="9" fill="#52606d">αρχεία</text>
+<rect x="195" y="30" width="150" height="80" rx="7" fill="#e6f1fb" stroke="#2f6fb5"/><text x="270" y="55" text-anchor="middle" font-size="12" font-weight="700">Τοπικό repo</text><text x="270" y="72" text-anchor="middle" font-size="9.5">ο ίδιος φάκελος + ιστορικό</text><text x="270" y="92" text-anchor="middle" font-size="9" fill="#52606d">κρυφός φάκελος .git</text>
+<rect x="385" y="30" width="150" height="80" rx="7" fill="#eeedfe" stroke="#6a5acd"/><text x="460" y="55" text-anchor="middle" font-size="12" font-weight="700">GitHub</text><text x="460" y="72" text-anchor="middle" font-size="9.5">αντίγραφο στο internet</text><text x="460" y="92" text-anchor="middle" font-size="9" fill="#52606d">δημόσιο repo</text>
+<rect x="575" y="30" width="140" height="80" rx="7" fill="#e3f6ea" stroke="#2e9e5b"/><text x="645" y="55" text-anchor="middle" font-size="12" font-weight="700">Home Assistant</text><text x="645" y="72" text-anchor="middle" font-size="9.5">κατεβάζει την εφαρμογή</text><text x="645" y="92" text-anchor="middle" font-size="9" fill="#52606d">από το repo</text>
+<line x1="155" y1="70" x2="193" y2="70" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/><text x="174" y="24" text-anchor="middle" font-size="9" font-weight="700">git init</text><text x="174" y="128" text-anchor="middle" font-size="9">git add</text><text x="174" y="140" text-anchor="middle" font-size="9">git commit</text>
+<line x1="345" y1="70" x2="383" y2="70" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/><text x="364" y="128" text-anchor="middle" font-size="9">git push</text>
+<line x1="535" y1="70" x2="573" y2="70" stroke="#52606d" stroke-width="2" marker-end="url(#a)"/><text x="554" y="128" text-anchor="middle" font-size="9">το URL</text><text x="554" y="140" text-anchor="middle" font-size="9">του repo</text>
+</svg>
+<figcaption>Τρία βήματα: ο φάκελος γίνεται repo, το repo ανεβαίνει στο GitHub, και το Home Assistant το διαβάζει από εκεί.</figcaption></figure>
+<table><tr><th style="width:18%">Λέξη</th><th>Τι σημαίνει</th></tr>
+<tr><td><b>git</b></td><td>Πρόγραμμα που κρατάει το ιστορικό των αλλαγών ενός φακέλου</td></tr>
+<tr><td><b>repo</b> (repository)</td><td>Ένας φάκελος που τον παρακολουθεί το git</td></tr>
+<tr><td><b>commit</b></td><td>Μια «φωτογραφία» του φακέλου σε μια στιγμή, με ένα σύντομο μήνυμα</td></tr>
+<tr><td><b>push</b></td><td>Στέλνει τα commits από τον υπολογιστή σου στο GitHub</td></tr>
+<tr><td><b>GitHub</b></td><td>Ιστοσελίδα που φιλοξενεί repos</td></tr>
+<tr><td><b>gh</b></td><td>Το εργαλείο του GitHub για τη γραμμή εντολών. Κάνει εύκολη τη σύνδεση και τη δημιουργία repo</td></tr></table>
+
+<h2>3. Τι χρειάζεσαι</h2>
+<ul>
+<li>Υπολογιστή με <b>Windows 10 ή 11</b> και σύνδεση στο internet.</li>
+<li>Λογαριασμό στο <b>github.com</b> (δωρεάν). Αν δεν έχεις: <code>github.com</code> → <b>Sign up</b>, και επιβεβαίωσε το email σου.</li>
+<li>Τον φάκελο <code>ha_addon_mqtt_scanner</code>, ή το αρχείο <code>ha_addon_mqtt_scanner.zip</code>.</li>
+<li>Περίπου 20 λεπτά.</li>
+</ul>
+
+<h2>4. Ο φάκελος στα Windows</h2>
+<p>Βάλε τον φάκελο μέσα στον φάκελο χρήστη σου (<code>C:\Users\το-όνομά-σου</code>). Εκεί δεν χρειάζονται δικαιώματα διαχειριστή.</p>
+<div class="warn"><b>Απόφυγε</b> την Επιφάνεια εργασίας και τα Έγγραφα αν συγχρονίζονται με το OneDrive, γιατί το OneDrive και το git μπερδεύουν το ένα το άλλο.</div>
+<h3>Αν έχεις το zip</h3>
+<ol>
+<li>Αντίγραψε το <code>ha_addon_mqtt_scanner.zip</code> στον φάκελο <b>Λήψεις</b> (Downloads).</li>
+<li>Άνοιξε το PowerShell (δες την επόμενη ενότητα) και τρέξε:</li>
+</ol>
+<div class="term"><div class="bar"><b>Windows PowerShell</b><span>— ☐ ✕</span></div><pre><span class="o">PS C:\Users\maria&gt;</span> <span class="p">Expand-Archive -Path $HOME\Downloads\ha_addon_mqtt_scanner.zip -DestinationPath $HOME</span>
+<span class="o">PS C:\Users\maria&gt;</span> <span class="p">dir $HOME\ha_addon_mqtt_scanner</span>
+<span class="o">
+    Directory: C:\Users\maria\ha_addon_mqtt_scanner
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----        30/11/2026     20:10                docs
+d-----        30/11/2026     20:10                firmware
+d-----        30/11/2026     20:10                hardware
+d-----        30/11/2026     20:10                home_assistant
+d-----        30/11/2026     20:10                mqtt_scanner
+-a----        30/11/2026     20:10           3100 README.md
+-a----        30/11/2026     20:10            456 repository.yaml</span></pre></div>
+<p class="cap">Το <code>$HOME</code> είναι ο φάκελος χρήστη σου. Το «maria» είναι παράδειγμα, εσύ θα δεις το δικό σου όνομα.</p>
+<h3>Αν έχεις τον φάκελο (π.χ. σε USB)</h3>
+<p>Αντίγραψέ τον με την Εξερεύνηση αρχείων μέσα στο <code>C:\Users\το-όνομά-σου</code>, ώστε να υπάρχει το <code>C:\Users\το-όνομά-σου\ha_addon_mqtt_scanner\README.md</code>.</p>
+<div class="note">Πρόσεξε να μη βγει διπλός φάκελος, δηλαδή <code>ha_addon_mqtt_scanner\ha_addon_mqtt_scanner\README.md</code>. Το <code>repository.yaml</code> πρέπει να είναι στο πρώτο επίπεδο του φακέλου όπου θα τρέξεις τις εντολές.</div>
+
+<h2>5. PowerShell, Git και GitHub CLI</h2>
+<h3>5.1 Άνοιξε το PowerShell</h3>
+<p>Πάτα το πλήκτρο <b>Windows</b>, γράψε <code>PowerShell</code> και πάτα <b>Enter</b>. Ανοίγει ένα μπλε παράθυρο με μια γραμμή που αρχίζει με <code>PS C:\Users\...&gt;</code>. Εκεί γράφεις τις εντολές, μία-μία, και πατάς <b>Enter</b> μετά από καθεμία.</p>
+<ul><li><b>Επικόλληση:</b> δεξί κλικ μέσα στο παράθυρο, ή <b>Ctrl + V</b>.</li><li>Χρησιμοποίησε το <b>PowerShell</b>, όχι το «Command Prompt» (cmd). Μερικές εντολές του οδηγού δεν δουλεύουν στο cmd.</li></ul>
+
+<h3>5.2 Εγκατάσταση του Git</h3>
+<div class="term"><div class="bar"><b>Windows PowerShell</b><span>— ☐ ✕</span></div><pre><span class="o">PS C:\Users\maria&gt;</span> <span class="p">winget install --id Git.Git -e</span>
+<span class="o">Found Git [Git.Git] Version 2.52.0
+This application is licensed to you by its owner.
+Downloading https://github.com/git-for-windows/git/releases/...
+  ██████████████████████████████  65.2 MB / 65.2 MB
+Successfully verified installer hash
+Starting package install...
+<span class="g">Successfully installed</span></span></pre></div>
+<ul>
+<li>Την πρώτη φορά το <code>winget</code> ρωτάει αν δέχεσαι τους όρους της πηγής: γράψε <code>Y</code> και Enter.</li>
+<li>Αν εμφανιστεί παράθυρο των Windows «Να επιτρέπεται σε αυτή την εφαρμογή να κάνει αλλαγές;», πάτα <b>Ναι</b>.</li>
+</ul>
+<h3>5.3 Εγκατάσταση του GitHub CLI</h3>
+<div class="term"><div class="bar"><b>Windows PowerShell</b><span>— ☐ ✕</span></div><pre><span class="o">PS C:\Users\maria&gt;</span> <span class="p">winget install --id GitHub.cli -e</span>
+<span class="o">Found GitHub CLI [GitHub.cli] Version 2.83.0
+Downloading https://github.com/cli/cli/releases/...
+<span class="g">Successfully installed</span></span></pre></div>
+<div class="warn"><b>Κλείσε το PowerShell και άνοιξέ το ξανά.</b> Το παράθυρο που είχες ανοιχτό δεν «βλέπει» τα προγράμματα που μόλις εγκαταστάθηκαν.</div>
+<h3>5.4 Έλεγχος</h3>
+<div class="term"><div class="bar"><b>Windows PowerShell</b><span>— ☐ ✕</span></div><pre><span class="o">PS C:\Users\maria&gt;</span> <span class="p">git --version</span>
+<span class="o">git version 2.52.0.windows.1</span>
+<span class="o">PS C:\Users\maria&gt;</span> <span class="p">gh --version</span>
+<span class="o">gh version 2.83.0 (2026-10-14)</span></pre></div>
+<p class="cap">Αν δεις κόκκινο μήνυμα «is not recognized as the name of a cmdlet», δες την ενότητα 14.</p>
+<h3>5.5 Αν δεν υπάρχει το winget</h3>
+<p>Σε παλιά Windows 10 μπορεί να λείπει. Τότε κατέβασε και τρέξε τους δύο εγκαταστάτες, πατώντας <b>Next</b> σε όλα τα βήματα:</p>
+<ul><li>Git: <code>https://git-scm.com/download/win</code></li><li>GitHub CLI: <code>https://cli.github.com</code></li></ul>
+
+<h3>5.6 Όνομα και email για τα commits</h3>
+<p>Μία φορά ανά υπολογιστή. Το git τα γράφει σε κάθε commit, και <b>φαίνονται δημόσια</b> στο ιστορικό του repo.</p>
+<div class="term"><div class="bar"><b>Windows PowerShell</b><span>— ☐ ✕</span></div><pre><span class="o">PS C:\Users\maria&gt;</span> <span class="p">git config --global user.name "Maria Papadopoulou"</span>
+<span class="o">PS C:\Users\maria&gt;</span> <span class="p">git config --global user.email "maria@example.com"</span>
+<span class="o">PS C:\Users\maria&gt;</span> <span class="p">git config --global --list</span>
+<span class="o">user.name=Maria Papadopoulou
+user.email=maria@example.com</span></pre></div>
+<p class="cap">Οι δύο πρώτες εντολές δεν απαντούν τίποτα. Αυτό είναι σωστό.</p>
+<div class="note">Αν δεν θες να φαίνεται το email σου: στο <code>github.com</code> → <b>Settings → Emails</b> ενεργοποίησε το «Keep my email addresses private» και βάλε στο <code>user.email</code> τη διεύθυνση <code>…@users.noreply.github.com</code> που σου δείχνει εκεί.</div>
+
+<h2>6. Σύνδεση με το GitHub</h2>
+<div class="term"><div class="bar"><b>Windows PowerShell</b><span>— ☐ ✕</span></div><pre><span class="o">PS C:\Users\maria&gt;</span> <span class="p">gh auth login</span>
+<span class="o">? Where do you use GitHub?</span> <span class="g">GitHub.com</span>
+<span class="o">? What is your preferred protocol for Git operations on this host?</span> <span class="g">HTTPS</span>
+<span class="o">? Authenticate Git with your GitHub credentials?</span> <span class="g">Yes</span>
+<span class="o">? How would you like to authenticate GitHub CLI?</span> <span class="g">Login with a web browser</span>
+
+<span class="y">! First copy your one-time code: 1A2B-3C4D</span>
+<span class="o">Press Enter to open https://github.com/login/device in your browser...</span>
+<span class="g">✓ Authentication complete.</span>
+<span class="g">✓ Configured git protocol</span>
+<span class="g">✓ Logged in as maria-p</span></pre></div>
+<table><tr><th style="width:8%">Βήμα</th><th>Τι κάνεις</th></tr>
+<tr><td><span class="step">1</span></td><td>Σε κάθε ερώτηση διάλεξε με τα <b>βελάκια</b> την επιλογή που φαίνεται με πράσινο παραπάνω και πάτα <b>Enter</b>. Η διατύπωση των ερωτήσεων μπορεί να διαφέρει λίγο ανάλογα με την έκδοση</td></tr>
+<tr><td><span class="step">2</span></td><td>Σημείωσε τον <b>κωδικό μίας χρήσης</b> (8 χαρακτήρες) και πάτα Enter. Ανοίγει ο browser</td></tr>
+<tr><td><span class="step">3</span></td><td>Στον browser: συνδέσου στο GitHub αν σου το ζητήσει, γράψε τον κωδικό, πάτα <b>Continue</b> και μετά <b>Authorize github</b></td></tr>
+<tr><td><span class="step">4</span></td><td>Γύρνα στο PowerShell. Πρέπει να γράφει <code>Logged in as</code> και το username σου</td></tr></table>
+<div class="win"><div class="bar">σχηματικά · github.com/login/device</div><div class="body"><b>Device Activation</b><br>Enter the code displayed on your device<br><br><span class="fld" style="min-width:90pt;letter-spacing:3pt">1A2B-3C4D</span> &nbsp; <span class="btn">Continue</span> &nbsp;→&nbsp; <span class="btn">Authorize github</span></div></div>
+<p>Έλεγχος, και το username σου (θα το χρειαστείς στο επόμενο βήμα):</p>
+<div class="term"><div class="bar"><b>Windows PowerShell</b><span>— ☐ ✕</span></div><pre><span class="o">PS C:\Users\maria&gt;</span> <span class="p">gh auth status</span>
+<span class="o">github.com
+  <span class="g">✓ Logged in to github.com account maria-p (keyring)</span>
+  - Git operations protocol: https</span>
+<span class="o">PS C:\Users\maria&gt;</span> <span class="p">gh api user -q .login</span>
+<span class="o">maria-p</span></pre></div>
+
+<h2>7. Το username σου στο repository.yaml</h2>
+<p>Πήγαινε στον φάκελο και άνοιξε το αρχείο με το Σημειωματάριο:</p>
+<div class="term"><div class="bar"><b>Windows PowerShell</b><span>— ☐ ✕</span></div><pre><span class="o">PS C:\Users\maria&gt;</span> <span class="p">cd $HOME\ha_addon_mqtt_scanner</span>
+<span class="o">PS C:\Users\maria\ha_addon_mqtt_scanner&gt;</span> <span class="p">notepad repository.yaml</span></pre></div>
+<p>Στη γραμμή <code>url:</code> βάλε <b>το δικό σου</b> username στη θέση του username που υπάρχει:</p>
+<pre>name: "Thesis apps"
+url: "https://github.com/<b style="color:#f2cc60">maria-p</b>/ha-mqtt-scanner"      <span class="c"># ← το δικό σου username εδώ</span>
+maintainer: "Thesis"</pre>
+<p>Αποθήκευσε με <b>Ctrl + S</b> και κλείσε το Σημειωματάριο.</p>
+<div class="note">Από εδώ και πέρα, <b>όλες οι εντολές τρέχουν μέσα στον φάκελο</b>. Η γραμμή του PowerShell πρέπει να τελειώνει σε <code>\ha_addon_mqtt_scanner&gt;</code>. Αν κλείσεις το παράθυρο, ξανατρέξε το <code>cd $HOME\ha_addon_mqtt_scanner</code>.</div>
+
+<h2>8. Έλεγχος πριν ανέβει: κανένας κωδικός</h2>
+<div class="warn">Το repo θα είναι <b>δημόσιο</b>, το βλέπει όλος ο κόσμος. Δεν πρέπει να περιέχει τον κωδικό του WiFi σου ούτε του MQTT. Ό,τι ανέβει μία φορά μένει στο ιστορικό, ακόμα κι αν το σβήσεις μετά.</div>
+<div class="term"><div class="bar"><b>Windows PowerShell</b><span>— ☐ ✕</span></div><pre><span class="o">PS C:\Users\maria\ha_addon_mqtt_scanner&gt;</span> <span class="p">Select-String -Path firmware\*\*.ino -Pattern 'WIFI_SSID =','WIFI_PASS =','MQTT_PASS ='</span>
+<span class="o">
+firmware\node_b_gateway\node_b_gateway.ino:80:const char* WIFI_SSID = "YOUR_WIFI";
+firmware\node_b_gateway\node_b_gateway.ino:81:const char* WIFI_PASS = "YOUR_PASS";
+firmware\node_b_gateway\node_b_gateway.ino:90:const char* MQTT_PASS = "YOUR_MQTT_PASSWORD";</span></pre></div>
+<p class="cap">Σωστό: μόνο τιμές <code>YOUR_...</code>. Αν δεις αληθινό όνομα δικτύου ή κωδικό, άνοιξε το αρχείο και βάλε πάλι τα <code>YOUR_...</code> πριν συνεχίσεις.</p>
+<p>Ψάξε και τον δικό σου κωδικό WiFi σε όλα τα αρχεία. Βάλε τον στη θέση του <code>O-KODIKOS-SOU</code>:</p>
+<div class="term"><div class="bar"><b>Windows PowerShell</b><span>— ☐ ✕</span></div><pre><span class="o">PS C:\Users\maria\ha_addon_mqtt_scanner&gt;</span> <span class="p">Get-ChildItem -Recurse -File | Select-String -SimpleMatch 'O-KODIKOS-SOU'</span>
+<span class="o">PS C:\Users\maria\ha_addon_mqtt_scanner&gt;</span></pre></div>
+<p class="cap">Σωστό: δεν τυπώνει τίποτα.</p>
+<div class="note">Όταν ανεβάζεις κώδικα στην πλακέτα, βάζεις τους αληθινούς κωδικούς σε <b>δικό σου αντίγραφο</b> του <code>node_b_gateway.ino</code>, έξω από αυτόν τον φάκελο.</div>
+
+<h2>9. Το τοπικό repo και το πρώτο commit</h2>
+<h3>9.1 git init: ο φάκελος γίνεται repo</h3>
+<div class="term"><div class="bar"><b>Windows PowerShell</b><span>— ☐ ✕</span></div><pre><span class="o">PS C:\Users\maria\ha_addon_mqtt_scanner&gt;</span> <span class="p">git init -b main</span>
+<span class="o">Initialized empty Git repository in C:/Users/maria/ha_addon_mqtt_scanner/.git/</span></pre></div>
+<p class="cap">Δημιουργήθηκε ένας κρυφός φάκελος <code>.git</code> όπου το git κρατάει το ιστορικό. Τα αρχεία σου δεν άλλαξαν. Το <code>-b main</code> ονομάζει τον κύριο κλάδο «main».</p>
+<h3>9.2 git add: ποια αρχεία θα μπουν</h3>
+<div class="term"><div class="bar"><b>Windows PowerShell</b><span>— ☐ ✕</span></div><pre><span class="o">PS C:\Users\maria\ha_addon_mqtt_scanner&gt;</span> <span class="p">git add .</span>
+<span class="o">warning: in the working copy of 'README.md', LF will be replaced by CRLF the next time Git touches it</span></pre></div>
+<p class="cap">Η τελεία σημαίνει «όλα τα αρχεία του φακέλου». Οι προειδοποιήσεις <code>LF will be replaced by CRLF</code> είναι ακίνδυνες: αφορούν τον τρόπο που τα Windows γράφουν την αλλαγή γραμμής.</p>
+<h3>9.3 git status: δες τι θα ανέβει</h3>
+<div class="term"><div class="bar"><b>Windows PowerShell</b><span>— ☐ ✕</span></div><pre><span class="o">PS C:\Users\maria\ha_addon_mqtt_scanner&gt;</span> <span class="p">git status</span>
+<span class="o">On branch main
+
+No commits yet
+
+Changes to be committed:
+  (use "git rm --cached &lt;file&gt;..." to unstage)
+<span class="g">        new file:   .gitattributes
+        new file:   .gitignore
+        new file:   README.md
+        new file:   docs/odigos_github_windows.pdf
+        new file:   firmware/node_a_sensors/node_a_sensors.ino
+        new file:   firmware/node_b_gateway/node_b_gateway.ino
+        new file:   mqtt_scanner/Dockerfile
+        new file:   mqtt_scanner/app/scanner.py
+        new file:   mqtt_scanner/config.yaml
+        new file:   mqtt_scanner/run.sh
+        new file:   repository.yaml
+        ...</span></span></pre></div>
+<p class="cap">Έλεγξε ότι υπάρχουν τα <code>repository.yaml</code>, <code>mqtt_scanner/config.yaml</code>, <code>mqtt_scanner/Dockerfile</code> και <code>mqtt_scanner/run.sh</code>. Χωρίς αυτά το Home Assistant δεν βρίσκει την εφαρμογή.</p>
+<h3>9.4 git commit: η πρώτη «φωτογραφία»</h3>
+<div class="term"><div class="bar"><b>Windows PowerShell</b><span>— ☐ ✕</span></div><pre><span class="o">PS C:\Users\maria\ha_addon_mqtt_scanner&gt;</span> <span class="p">git commit -m "MQTT Scanner app, firmware, hardware and guides"</span>
+<span class="o">[main (root-commit) 3f2a1bc] MQTT Scanner app, firmware, hardware and guides
+ 40 files changed, 9300 insertions(+)
+ create mode 100644 .gitattributes
+ create mode 100644 README.md
+ ...</span></pre></div>
+<p class="cap">Το κείμενο μετά το <code>-m</code> είναι το μήνυμα του commit. Γράψ' το με <b>λατινικούς χαρακτήρες</b>: το PowerShell των Windows συχνά χαλάει τα ελληνικά στα μηνύματα.</p>
+<div class="note">Αν απαντήσει <code>Author identity unknown</code> ή <code>Please tell me who you are</code>, δεν έχεις κάνει το βήμα 5.6. Κάν' το και ξανατρέξε το <code>git commit</code>.</div>
+
+<h2>10. Δημιουργία του repo στο GitHub και ανέβασμα</h2>
+<h3>Τρόπος Α: με μία εντολή (προτείνεται)</h3>
+<div class="term"><div class="bar"><b>Windows PowerShell</b><span>— ☐ ✕</span></div><pre><span class="o">PS C:\Users\maria\ha_addon_mqtt_scanner&gt;</span> <span class="p">gh repo create ha-mqtt-scanner --public --source=. --remote=origin --push</span>
+<span class="g">✓ Created repository maria-p/ha-mqtt-scanner on GitHub</span>
+<span class="o">  https://github.com/maria-p/ha-mqtt-scanner</span>
+<span class="g">✓ Added remote https://github.com/maria-p/ha-mqtt-scanner.git</span>
+<span class="o">Enumerating objects: 52, done.
+Writing objects: 100% (52/52), 2.61 MiB | 1.20 MiB/s, done.
+To https://github.com/maria-p/ha-mqtt-scanner.git
+ * [new branch]      HEAD -&gt; main</span>
+<span class="g">✓ Pushed commits to https://github.com/maria-p/ha-mqtt-scanner.git</span></pre></div>
+<table><tr><th style="width:26%">Κομμάτι της εντολής</th><th>Τι κάνει</th></tr>
+<tr><td><code>ha-mqtt-scanner</code></td><td>Το όνομα του repo στο GitHub. Πρέπει να είναι ίδιο με αυτό στο <code>repository.yaml</code></td></tr>
+<tr><td><code>--public</code></td><td>Δημόσιο repo. Το Home Assistant δεν διαβάζει ιδιωτικά repos χωρίς πρόσθετες ρυθμίσεις</td></tr>
+<tr><td><code>--source=.</code></td><td>Πάρε τα αρχεία από τον φάκελο όπου βρίσκομαι</td></tr>
+<tr><td><code>--remote=origin</code></td><td>Θυμήσου το GitHub repo με το όνομα «origin»</td></tr>
+<tr><td><code>--push</code></td><td>Ανέβασε αμέσως τα commits</td></tr></table>
+<h3>Τρόπος Β: από την ιστοσελίδα</h3>
+<p>Αν ο Τρόπος Α δεν δουλέψει. Στο <code>github.com</code> πάτα το <b>+</b> πάνω δεξιά → <b>New repository</b>:</p>
+<div class="win"><div class="bar">σχηματικά · github.com/new</div><div class="body"><b>Create a new repository</b><br><br>
+Repository name &nbsp;<span class="fld">ha-mqtt-scanner</span><br><br>
+<span class="radio on"></span><b>Public</b> &nbsp;&nbsp;&nbsp; <span class="radio"></span>Private<br><br>
+Add a README file: <b>όχι</b> &nbsp;·&nbsp; Add .gitignore: <b>None</b> &nbsp;·&nbsp; Choose a license: <b>None</b><br><br>
+<span class="btn">Create repository</span></div></div>
+<p class="cap">Άφησε το repo <b>άδειο</b> (χωρίς README, .gitignore ή license), αλλιώς το πρώτο push θα αποτύχει.</p>
+<p>Μετά, στο PowerShell, με το δικό σου username:</p>
+<div class="term"><div class="bar"><b>Windows PowerShell</b><span>— ☐ ✕</span></div><pre><span class="o">PS C:\Users\maria\ha_addon_mqtt_scanner&gt;</span> <span class="p">git remote add origin https://github.com/maria-p/ha-mqtt-scanner.git</span>
+<span class="o">PS C:\Users\maria\ha_addon_mqtt_scanner&gt;</span> <span class="p">git push -u origin main</span>
+<span class="o">To https://github.com/maria-p/ha-mqtt-scanner.git
+ * [new branch]      main -&gt; main
+branch 'main' set up to track 'origin/main'.</span></pre></div>
+
+<h2>11. Έλεγχος ότι ανέβηκε σωστά</h2>
+<div class="term"><div class="bar"><b>Windows PowerShell</b><span>— ☐ ✕</span></div><pre><span class="o">PS C:\Users\maria\ha_addon_mqtt_scanner&gt;</span> <span class="p">gh repo view --web</span>
+<span class="o">Opening https://github.com/maria-p/ha-mqtt-scanner in your browser.</span></pre></div>
+<div class="win"><div class="bar">σχηματικά · github.com/maria-p/ha-mqtt-scanner</div><div class="body">
+<b>maria-p / ha-mqtt-scanner</b> &nbsp; <span style="border:1px solid #9aa5b1;border-radius:9pt;padding:0 5pt;font-size:8pt">Public</span><br><br>
+<table style="width:70%;font-size:8.6pt"><tr><td>📁 docs</td><td>MQTT Scanner app, firmware, hardware and guides</td></tr><tr><td>📁 firmware</td><td>…</td></tr><tr><td>📁 hardware</td><td>…</td></tr><tr><td>📁 home_assistant</td><td>…</td></tr><tr><td>📁 <b>mqtt_scanner</b></td><td>…</td></tr><tr><td>📄 README.md</td><td>…</td></tr><tr><td>📄 <b>repository.yaml</b></td><td>…</td></tr></table>
+Από κάτω εμφανίζεται το περιεχόμενο του README.md.</div></div>
+<table><tr><th style="width:50%">Τι ελέγχεις</th><th>Γιατί</th></tr>
+<tr><td>Το <code>repository.yaml</code> φαίνεται <b>στην πρώτη σελίδα</b>, όχι μέσα σε υποφάκελο</td><td>Αλλιώς το Home Assistant δεν αναγνωρίζει το repo</td></tr>
+<tr><td>Υπάρχει ο φάκελος <code>mqtt_scanner</code> με <code>config.yaml</code> και <code>Dockerfile</code></td><td>Είναι η εφαρμογή</td></tr>
+<tr><td>Δίπλα στο όνομα γράφει <b>Public</b></td><td>Για να μπορεί να το διαβάσει το Home Assistant</td></tr>
+<tr><td>Στο <code>firmware/node_b_gateway/node_b_gateway.ino</code> φαίνονται <code>YOUR_WIFI</code>, <code>YOUR_PASS</code></td><td>Κανένας αληθινός κωδικός</td></tr></table>
+<div class="ok">Το URL του repo σου είναι <code>https://github.com/το-username-σου/ha-mqtt-scanner</code>. Αυτό θα δώσεις στο Home Assistant.</div>
+
+<h2>12. Κάθε επόμενη αλλαγή</h2>
+<p>Κάθε φορά που αλλάζεις κάτι στον φάκελο, τρεις εντολές το ανεβάζουν:</p>
+<div class="term"><div class="bar"><b>Windows PowerShell</b><span>— ☐ ✕</span></div><pre><span class="o">PS C:\Users\maria\ha_addon_mqtt_scanner&gt;</span> <span class="p">git status</span>
+<span class="o">On branch main
+Changes not staged for commit:
+<span style="color:#ff7b72">        modified:   mqtt_scanner/app/scanner.py
+        modified:   mqtt_scanner/config.yaml</span></span>
+<span class="o">PS C:\Users\maria\ha_addon_mqtt_scanner&gt;</span> <span class="p">git add .</span>
+<span class="o">PS C:\Users\maria\ha_addon_mqtt_scanner&gt;</span> <span class="p">git commit -m "Scanner 1.0.1: describe the change here"</span>
+<span class="o">[main 8c4d2e1] Scanner 1.0.1: describe the change here
+ 2 files changed, 6 insertions(+), 2 deletions(-)</span>
+<span class="o">PS C:\Users\maria\ha_addon_mqtt_scanner&gt;</span> <span class="p">git push</span>
+<span class="o">To https://github.com/maria-p/ha-mqtt-scanner.git
+   3f2a1bc..8c4d2e1  main -&gt; main</span></pre></div>
+<table><tr><th style="width:26%">Εντολή</th><th>Τι κάνει</th></tr>
+<tr><td><code>git status</code></td><td>Δείχνει ποια αρχεία άλλαξαν (με κόκκινο όσα δεν έχουν μπει ακόμα)</td></tr>
+<tr><td><code>git add .</code></td><td>Ετοιμάζει όλες τις αλλαγές</td></tr>
+<tr><td><code>git commit -m "..."</code></td><td>Τις αποθηκεύει στο ιστορικό με ένα μήνυμα</td></tr>
+<tr><td><code>git push</code></td><td>Τις στέλνει στο GitHub</td></tr>
+<tr><td><code>git log --oneline</code></td><td>Δείχνει το ιστορικό, ένα commit ανά γραμμή</td></tr>
+<tr><td><code>git diff</code></td><td>Δείχνει τι ακριβώς άλλαξε μέσα στα αρχεία (βγαίνεις με το πλήκτρο <b>q</b>)</td></tr></table>
+<div class="note"><b>Για να δει το Home Assistant νέα έκδοση της εφαρμογής</b>, ανέβασε τον αριθμό στο <code>mqtt_scanner\config.yaml</code>, π.χ. <code>version: "1.0.1"</code>, πριν από το commit. Χωρίς αλλαγή του <code>version</code> το Home Assistant δεν δείχνει <b>Update</b>.</div>
+<h3>Σε δεύτερο υπολογιστή</h3>
+<p>Κατεβάζεις το repo μία φορά, και μετά πριν από κάθε δουλειά παίρνεις τις τελευταίες αλλαγές:</p>
+<div class="term"><div class="bar"><b>Windows PowerShell</b><span>— ☐ ✕</span></div><pre><span class="o">PS C:\Users\nikos&gt;</span> <span class="p">git clone https://github.com/maria-p/ha-mqtt-scanner.git</span>
+<span class="o">Cloning into 'ha-mqtt-scanner'...
+Receiving objects: 100% (52/52), 2.61 MiB, done.</span>
+<span class="o">PS C:\Users\nikos&gt;</span> <span class="p">cd ha-mqtt-scanner</span>
+<span class="o">PS C:\Users\nikos\ha-mqtt-scanner&gt;</span> <span class="p">git pull</span>
+<span class="o">Already up to date.</span></pre></div>
+
+<h2>13. Σύνδεση με το Home Assistant</h2>
+<p>Αυτά γίνονται στον browser, στη σελίδα του Home Assistant. Τα πλήρη βήματα και η εξήγηση είναι στο <code>docs\odigos_addon_mac_windows.pdf</code>, ενότητες 6 και 7.</p>
+<ol>
+<li><b>Settings → Apps → Install app</b> (σε παλιότερες εκδόσεις: Settings → Add-ons → Add-on store).</li>
+<li>Μενού <b>⋮</b> πάνω δεξιά → <b>Repositories</b>.</li>
+<li>Επικόλλησε το URL του repo σου και πάτα <b>Add</b>.</li>
+</ol>
+<div class="win"><div class="bar">σχηματικά · Home Assistant · Manage app repositories</div><div class="body">
+<span class="fld" style="min-width:260pt">https://github.com/maria-p/ha-mqtt-scanner</span> &nbsp; <span class="btn gray">Add</span> &nbsp; <span class="btn gray">Close</span></div></div>
+<ol start="4">
+<li>Κάνε scroll στο κατάστημα: ενότητα <b>Thesis apps</b> → <b>MQTT Scanner</b> → <b>Install</b> (2–5 λεπτά) → <b>Start</b>.</li>
+<li>Καρτέλα <b>Log</b>: πρέπει να γράφει <code>[mqtt] συνδέθηκα στο core-mosquitto:1883</code>.</li>
+<li><b>Open Web UI</b>: ο πίνακας με τα μηνύματα, χωρισμένα σε LoRa και Zigbee.</li>
+</ol>
+<p>Χρειάζεται Home Assistant OS ή Supervised, την εφαρμογή <b>Mosquitto broker</b> ξεκινημένη, και την ενσωμάτωση <b>MQTT</b>.</p>
+
+<h2>14. Προβλήματα και λύσεις</h2>
+<table><tr><th style="width:38%">Τι βλέπεις</th><th>Τι κάνεις</th></tr>
+<tr><td><code>winget : The term 'winget' is not recognized</code></td><td>Εγκατάστησε το «App Installer» από το Microsoft Store, ή χρησιμοποίησε τους εγκαταστάτες της ενότητας 5.5</td></tr>
+<tr><td><code>git : The term 'git' is not recognized</code> (ή <code>gh</code>)</td><td>Κλείσε <b>όλα</b> τα παράθυρα PowerShell και άνοιξε ένα καινούριο. Αν επιμένει, κάνε επανεκκίνηση</td></tr>
+<tr><td><code>Author identity unknown</code> στο commit</td><td>Τρέξε τις δύο εντολές <code>git config --global</code> της ενότητας 5.6</td></tr>
+<tr><td><code>warning: LF will be replaced by CRLF</code></td><td>Ακίνδυνο. Το αρχείο <code>.gitattributes</code> του repo φροντίζει τα αρχεία της εφαρμογής να μένουν σε μορφή Linux</td></tr>
+<tr><td><code>fatal: not a git repository</code></td><td>Δεν είσαι μέσα στον φάκελο. Τρέξε <code>cd $HOME\ha_addon_mqtt_scanner</code></td></tr>
+<tr><td><code>cd : Cannot find path</code></td><td>Ο φάκελος είναι αλλού. Βρες τον με <code>dir $HOME</code>, ή σύρε τον φάκελο από την Εξερεύνηση μέσα στο PowerShell μετά το <code>cd </code></td></tr>
+<tr><td><code>gh repo create</code>: «Name already exists on this account»</td><td>Υπάρχει ήδη repo με αυτό το όνομα. Σβήσ' το από το GitHub (Settings του repo → Delete this repository), ή χρησιμοποίησε τον Τρόπο Β με το υπάρχον, αν είναι άδειο</td></tr>
+<tr><td><code>remote origin already exists</code></td><td>Το repo είναι ήδη συνδεδεμένο. Τρέξε απλώς <code>git push -u origin main</code></td></tr>
+<tr><td><code>git push</code>: «rejected» ή «fetch first»</td><td>Το repo στο GitHub έχει αρχεία που δεν έχεις (π.χ. README από τη δημιουργία). Τρέξε <code>git pull --rebase origin main</code> και μετά <code>git push</code></td></tr>
+<tr><td><code>git push</code> ζητάει όνομα και κωδικό, ή «Authentication failed»</td><td>Τρέξε <code>gh auth login</code> ξανά και μετά <code>gh auth setup-git</code></td></tr>
+<tr><td>Ο browser δεν άνοιξε στο <code>gh auth login</code></td><td>Άνοιξε μόνος σου το <code>https://github.com/login/device</code> και γράψε τον κωδικό</td></tr>
+<tr><td>Ανέβηκε κατά λάθος κωδικός</td><td><b>Άλλαξε αμέσως τον κωδικό</b> στο WiFi ή στο MQTT. Το σβήσιμο από το repo δεν αρκεί, γιατί μένει στο ιστορικό</td></tr>
+<tr><td>Το Home Assistant δεν δείχνει την εφαρμογή</td><td>Το repo να είναι Public και το <code>repository.yaml</code> στην πρώτη σελίδα. Στο κατάστημα: <b>⋮ → Check for updates</b></td></tr>
+<tr><td>Στο Log της εφαρμογής: <code>/run.sh: not found</code></td><td>Το <code>run.sh</code> αποθηκεύτηκε με αλλαγές γραμμής Windows. Τρέξε <code>git add --renormalize .</code>, μετά commit και push</td></tr>
+<tr><td>Τα ελληνικά φαίνονται σαν «?????» στο PowerShell</td><td>Αφορά μόνο την εμφάνιση. Τα αρχεία είναι σωστά. Γράφε τα μηνύματα των commits με λατινικούς χαρακτήρες</td></tr></table>
+
+<h2>15. Σκονάκι</h2>
+<table><tr><th style="width:34%">Τι θέλω</th><th>Εντολή στο PowerShell</th></tr>
+<tr><td>Εγκατάσταση εργαλείων (μία φορά)</td><td><code>winget install --id Git.Git -e</code><br><code>winget install --id GitHub.cli -e</code></td></tr>
+<tr><td>Όνομα και email (μία φορά)</td><td><code>git config --global user.name "..."</code><br><code>git config --global user.email "..."</code></td></tr>
+<tr><td>Σύνδεση στο GitHub (μία φορά)</td><td><code>gh auth login</code></td></tr>
+<tr><td>Μετάβαση στον φάκελο</td><td><code>cd $HOME\ha_addon_mqtt_scanner</code></td></tr>
+<tr><td>Άνοιγμα αρχείου</td><td><code>notepad repository.yaml</code></td></tr>
+<tr><td>Πρώτο ανέβασμα</td><td><code>git init -b main</code><br><code>git add .</code><br><code>git commit -m "..."</code><br><code>gh repo create ha-mqtt-scanner --public --source=. --remote=origin --push</code></td></tr>
+<tr><td>Κάθε επόμενη αλλαγή</td><td><code>git add .</code> · <code>git commit -m "..."</code> · <code>git push</code></td></tr>
+<tr><td>Τι άλλαξε / ιστορικό</td><td><code>git status</code> · <code>git diff</code> · <code>git log --oneline</code></td></tr>
+<tr><td>Άνοιγμα του repo στον browser</td><td><code>gh repo view --web</code></td></tr>
+<tr><td>Κατέβασμα σε άλλον υπολογιστή</td><td><code>git clone https://github.com/&lt;username&gt;/ha-mqtt-scanner.git</code></td></tr></table>
+
+</body></html>
